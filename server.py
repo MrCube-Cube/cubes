@@ -9,12 +9,14 @@ from websockets.datastructures import Headers
 players = {}
 blocks = {}
 
-# Генерируем огромную платформу 25x25 в 3 слоя: трава, земля, камень
+# Генерируем платформу 25x25: 1 слой травы, 2 слоя земли, 4 слоя камня
 for x in range(-12, 13):
     for z in range(-12, 13):
-        blocks[f"{x},0,{z}"] = "#4CAF50"   # Трава
-        blocks[f"{x},-1,{z}"] = "#8D6E63"  # Земля
-        blocks[f"{x},-2,{z}"] = "#9E9E9E"  # Камень
+        blocks[f"{x},0,{z}"] = "#4CAF50"   # 1 слой травы
+        blocks[f"{x},-1,{z}"] = "#8D6E63"  # Земля (слой 1)
+        blocks[f"{x},-2,{z}"] = "#8D6E63"  # Земля (слой 2)
+        for y in range(-3, -7, -1):        # 4 слоя камня (-3, -4, -5, -6)
+            blocks[f"{x},{y},{z}"] = "#9E9E9E"
 
 connected = set()
 
@@ -29,7 +31,7 @@ async def engine_loop():
         await asyncio.sleep(0.8)
         direction = 1 if (step % 4) < 2 else -1
         step += 1
-        motors = [k for k, color in blocks.items() if color == "#9C27B0"]
+        motors = [k for k, color in blocks.items() if color.startswith("#9C27B0")]
         if not motors:
             continue
         changes = []
@@ -37,7 +39,7 @@ async def engine_loop():
             mx, my, mz = map(int, m.split(","))
             target_key = f"{mx + direction},{my},{mz}"
             next_key = f"{mx + direction * 2},{my},{mz}"
-            if target_key in blocks and blocks[target_key] != "#9C27B0" and next_key not in blocks:
+            if target_key in blocks and not blocks[target_key].startswith("#9C27B0") and next_key not in blocks:
                 moved_color = blocks.pop(target_key)
                 blocks[next_key] = moved_color
                 changes.append({"x": mx + direction, "y": my, "z": mz, "color": None})
