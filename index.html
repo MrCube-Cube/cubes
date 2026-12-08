@@ -10,11 +10,11 @@
   #login { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
   input, button { padding: 10px; font-size: 16px; border-radius: 6px; border: none; }
   button { background: #4CAF50; color: white; cursor: pointer; font-weight: bold; }
-  #ui { position: fixed; top: 10px; left: 10px; display: none; flex-direction: column; gap: 8px; z-index: 5; }
-  #palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 92vw; }
-  .color-btn { width: 32px; height: 32px; border: 2px solid white; cursor: pointer; border-radius: 4px; }
-  .active-btn { outline: 3px solid #fff; transform: scale(1.15); }
-  #status { background: rgba(0,0,0,0.65); padding: 5px 9px; border-radius: 4px; font-size: 12px; width: fit-content; }
+  #status { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 5px 9px; border-radius: 4px; font-size: 12px; display: none; z-index: 5; }
+  #palette { position: fixed; top: 40px; left: 10px; display: none; flex-wrap: wrap; gap: 5px; max-width: 95vw; z-index: 5; }
+  .block-slot { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.65); padding: 4px 8px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 12px; font-weight: bold; }
+  .block-swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
+  .active-btn { border-color: #fff; background: rgba(255,255,255,0.22); transform: scale(1.05); }
   #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(255,255,255,0.9); pointer-events: none; display: none; text-shadow: 0 0 3px black; }
   #chat { position: fixed; bottom: 10px; left: 10px; width: 290px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; z-index: 5; }
   #messages { height: 95px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
@@ -36,20 +36,18 @@
 </div>
 
 <div id="crosshair">+</div>
+<div id="status">Подключение...</div>
 
-<div id="ui">
-  <div id="status">Подключение...</div>
-  <div id="palette">
-    <div class="color-btn active-btn" style="background:#4CAF50" onclick="pickColor(this, '#4CAF50')" title="Трава"></div>
-    <div class="color-btn" style="background:#8D6E63" onclick="pickColor(this, '#8D6E63')" title="Земля / Дерево"></div>
-    <div class="color-btn" style="background:#9E9E9E" onclick="pickColor(this, '#9E9E9E')" title="Камень"></div>
-    <div class="color-btn" style="background:#FFF8E1" onclick="pickColor(this, '#FFF8E1')" title="Белый блок"></div>
-    <div class="color-btn" style="background:#263238" onclick="pickColor(this, '#263238')" title="Тёмный камень"></div>
-    <div class="color-btn" style="background:#f44336" onclick="pickColor(this, '#f44336')" title="Батут"></div>
-    <div class="color-btn" style="background:#2196F3" onclick="pickColor(this, '#2196F3')" title="Ускоритель"></div>
-    <div class="color-btn" style="background:#FFEB3B" onclick="pickColor(this, '#FFEB3B')" title="Конвейер"></div>
-    <div class="color-btn" style="background:#9C27B0" onclick="pickColor(this, '#9C27B0')" title="Мотор (Create)"></div>
-  </div>
+<div id="palette">
+  <div class="block-slot active-btn" onclick="pickColor(this, '#4CAF50')"><div class="block-swatch" style="background:#4CAF50"></div>1. Трава</div>
+  <div class="block-slot" onclick="pickColor(this, '#8D6E63')"><div class="block-swatch" style="background:#8D6E63"></div>2. Земля</div>
+  <div class="block-slot" onclick="pickColor(this, '#9E9E9E')"><div class="block-swatch" style="background:#9E9E9E"></div>3. Камень</div>
+  <div class="block-slot" onclick="pickColor(this, '#FFF8E1')"><div class="block-swatch" style="background:#FFF8E1"></div>4. Белый</div>
+  <div class="block-slot" onclick="pickColor(this, '#263238')"><div class="block-swatch" style="background:#263238"></div>5. Тёмный</div>
+  <div class="block-slot" onclick="pickColor(this, '#f44336')"><div class="block-swatch" style="background:#f44336"></div>6. Батут</div>
+  <div class="block-slot" onclick="pickColor(this, '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>7. Ускоритель</div>
+  <div class="block-slot" onclick="pickColor(this, '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>8. Конвейер</div>
+  <div class="block-slot" onclick="pickColor(this, '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Мотор</div>
 </div>
 
 <div id="chat">
@@ -78,8 +76,12 @@ let blocks = {}, players = {};
 let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
 let yaw = 0, pitch = 0.2, gameStarted = false;
 
-for (let x = -6; x <= 6; x++) {
-  for (let z = -6; z <= 6; z++) blocks[`${x},0,${z}`] = '#4CAF50';
+for (let x = -12; x <= 12; x++) {
+  for (let z = -12; z <= 12; z++) {
+    blocks[`${x},0,${z}`] = '#4CAF50';
+    blocks[`${x},-1,${z}`] = '#8D6E63';
+    blocks[`${x},-2,${z}`] = '#9E9E9E';
+  }
 }
 
 window.onload = () => {
@@ -174,7 +176,7 @@ canvas.addEventListener('touchend', e => {
 
 function pickColor(el, color) {
   selColor = color;
-  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active-btn'));
+  document.querySelectorAll('.block-slot').forEach(b => b.classList.remove('active-btn'));
   el.classList.add('active-btn');
 }
 
@@ -200,7 +202,8 @@ function startGame() {
   gameStarted = true;
   players['local'] = { nick, c1, c2, x: 0, y: 1.5, z: 0 };
   document.getElementById('login').style.display = 'none';
-  document.getElementById('ui').style.display = 'flex';
+  document.getElementById('status').style.display = 'block';
+  document.getElementById('palette').style.display = 'flex';
   document.getElementById('chat').style.display = 'block';
   document.getElementById('crosshair').style.display = 'block';
   document.getElementById('mobile-controls').style.display = 'grid';
@@ -208,7 +211,7 @@ function startGame() {
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
   ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | ЛКМ — ставить, ПКМ — ломать, Enter — чат, Shift — бег';
+    document.getElementById('status').innerText = 'Онлайн | ЛКМ — ставить, ПКМ — ломать, 1-9 — блоки, Enter — чат';
     document.getElementById('status').style.color = '#4CAF50';
     ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
   };
@@ -305,6 +308,10 @@ window.addEventListener('keydown', e => {
     if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     chatIn.focus();
     return;
+  }
+  if (e.key >= '1' && e.key <= '9') {
+    const slots = document.querySelectorAll('.block-slot');
+    if (slots[Number(e.key) - 1]) slots[Number(e.key) - 1].click();
   }
   keys[e.code] = true;
   if (e.code === 'Space') jump();
@@ -439,6 +446,7 @@ function loop(now) {
   for (let k in blocks) {
     const [x, y, z] = k.split(',').map(Number);
     const dist = (x - camX)**2 + (y - camY)**2 + (z - camZ)**2;
+    if (dist > 220) continue; // Оптимизация: рисуем блоки в радиусе 15 метров
     renderList.push({ type: 'block', key: k, x, y, z, color: blocks[k], dist });
   }
   for (let id in players) {
