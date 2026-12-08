@@ -203,12 +203,12 @@ function shade(hex, percent) {
 
 function project3D(x, y, z, camX, camY, camZ) {
   let dx = x - camX, dy = y - camY, dz = z - camZ;
-  let cosY = Math.cos(-yaw), sinY = Math.sin(-yaw);
+  let cosY = Math.cos(yaw), sinY = Math.sin(yaw);
   let rx = dx * cosY - dz * sinY;
-  let rz = dx * sinY + dz * cosY;
+  let rz = -(dx * sinY + dz * cosY);
   let cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-  let ry = dy * cosP - rz * sinP;
-  let fz = dy * sinP + rz * cosP;
+  let ry = dy * cosP + rz * sinP;
+  let fz = -dy * sinP + rz * cosP;
   if (fz <= 0.2) return null;
   let fov = Math.min(canvas.width, canvas.height) * 0.85;
   return { x: canvas.width / 2 + (rx / fz) * fov, y: canvas.height / 2 - (ry / fz) * fov, z: fz };
@@ -236,7 +236,7 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ) {
   for (let f of faces) {
     const p0 = v[f.idx[0]], p1 = v[f.idx[1]], p2 = v[f.idx[2]], p3 = v[f.idx[3]];
     const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-    if (cross < 0) {
+    if (cross > 0) {
       ctx.beginPath();
       ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
       ctx.closePath();
@@ -315,8 +315,5 @@ function loop() {
 }
 loop();
 </script>
-</body>
-</html>
-
 </body>
 </html>
