@@ -76,7 +76,7 @@ window.addEventListener('resize', resize); resize();
 let ws, myId = 'local', selColor = '#4CAF50', keys = {};
 let blocks = {}, players = {};
 let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
-let yaw = 0, pitch = -0.25, gameStarted = false;
+let yaw = 0, pitch = -0.2, gameStarted = false;
 
 for (let x = -6; x <= 6; x++) {
   for (let z = -6; z <= 6; z++) blocks[`${x},0,${z}`] = '#4CAF50';
@@ -89,7 +89,6 @@ window.onload = () => {
     document.getElementById('c2').value = localStorage.getItem('cube_c2') || '#00ddff';
   }
 };
-
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 let isDown = false, downBtn = 0, downX = 0, downY = 0, movedMouse = false;
@@ -188,6 +187,7 @@ function addMsg(nick, text) {
   }
   box.scrollTop = box.scrollHeight;
 }
+
 function startGame() {
   const nick = document.getElementById('nick').value || 'Куб';
   const c1 = document.getElementById('c1').value;
@@ -259,7 +259,6 @@ function getLookBlock(placeMode) {
   }
   return null;
 }
-
 function placeBlock() {
   const target = getLookBlock(true);
   if (!target) return;
@@ -455,3 +454,21 @@ function loop(now) {
       draw3DCube(item.x, item.y, item.z, 1, 1, 1, item.color, camX, camY, camZ, item.key === aimedKey);
     } else {
       const p = item.p;
+      draw3DCube(item.x, item.y - 0.25, item.z, 0.8, 0.5, 0.8, p.c2, camX, camY, camZ, false);
+      const topPos = draw3DCube(item.x, item.y + 0.25, item.z, 0.8, 0.5, 0.8, p.c1, camX, camY, camZ, false);
+      if (topPos) {
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        const w = ctx.measureText(p.nick).width + 10;
+        ctx.fillRect(topPos.x - w/2, topPos.y - 20, w, 20);
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.nick, topPos.x, topPos.y - 5);
+      }
+    }
+  }
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
