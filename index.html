@@ -10,16 +10,16 @@
   #login { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
   input, button { padding: 10px; font-size: 16px; border-radius: 6px; border: none; }
   button { background: #4CAF50; color: white; cursor: pointer; font-weight: bold; }
-  #status { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 5px 9px; border-radius: 4px; font-size: 12px; display: none; z-index: 5; }
-  #palette { position: fixed; top: 40px; left: 10px; display: none; flex-wrap: wrap; gap: 5px; max-width: 95vw; z-index: 5; }
-  .block-slot { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.65); padding: 4px 8px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 12px; font-weight: bold; }
-  .block-swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
-  .active-btn { border-color: #fff; background: rgba(255,255,255,0.22); transform: scale(1.05); }
+  #status { position: fixed; top: 8px; left: 10px; background: rgba(0,0,0,0.65); padding: 4px 8px; border-radius: 4px; font-size: 12px; display: none; z-index: 5; }
+  #palette { position: fixed; top: 34px; left: 10px; display: none; flex-wrap: wrap; gap: 4px; max-width: 96vw; z-index: 5; }
+  .block-slot { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.68); padding: 3px 7px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 11px; font-weight: bold; }
+  .block-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
+  .active-btn { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.05); }
   #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(255,255,255,0.9); pointer-events: none; display: none; text-shadow: 0 0 3px black; }
-  #chat { position: fixed; bottom: 10px; left: 10px; width: 290px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; z-index: 5; }
-  #messages { height: 95px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
+  #chat { position: fixed; bottom: 10px; left: 10px; width: 280px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; z-index: 5; }
+  #messages { height: 85px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
   #mobile-controls { position: fixed; bottom: 15px; right: 15px; display: none; grid-template-columns: repeat(3, 48px); gap: 6px; z-index: 5; }
-  .m-btn { background: rgba(255,255,255,0.28); height: 48px; font-size: 18px; border-radius: 8px; }
+  .m-btn { background: rgba(255,255,255,0.28); height: 48px; font-size: 16px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -47,16 +47,19 @@
   <div class="block-slot" onclick="pickColor(this, '#f44336')"><div class="block-swatch" style="background:#f44336"></div>6. Батут</div>
   <div class="block-slot" onclick="pickColor(this, '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>7. Ускоритель</div>
   <div class="block-slot" onclick="pickColor(this, '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>8. Конвейер</div>
-  <div class="block-slot" onclick="pickColor(this, '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Мотор</div>
+  <div class="block-slot" onclick="pickColor(this, '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Поршень</div>
+  <div class="block-slot" onclick="pickColor(this, '#76FF03')"><div class="block-swatch" style="background:#76FF03"></div>0. Слизь</div>
+  <div class="block-slot" onclick="pickColor(this, '#212121')"><div class="block-swatch" style="background:#212121"></div>-. Колёса</div>
+  <div class="block-slot" onclick="pickColor(this, '#FF9800')"><div class="block-swatch" style="background:#FF9800"></div>=. Руль (F)</div>
 </div>
 
 <div id="chat">
   <div id="messages"></div>
-  <input id="chat-in" placeholder="Нажми Enter или T для чата..." style="width: 92%;">
+  <input id="chat-in" placeholder="Enter — чат | F по Рулю — ехать" style="width: 92%;">
 </div>
 
 <div id="mobile-controls">
-  <div></div><button class="m-btn" ontouchstart="keys['KeyW']=true" ontouchend="keys['KeyW']=false">▲</button><div></div>
+  <button class="m-btn" ontouchstart="activateBlock()">Руль</button><button class="m-btn" ontouchstart="keys['KeyW']=true" ontouchend="keys['KeyW']=false">▲</button><div></div>
   <button class="m-btn" ontouchstart="keys['KeyA']=true" ontouchend="keys['KeyA']=false">◄</button>
   <button class="m-btn" ontouchstart="jump()">●</button>
   <button class="m-btn" ontouchstart="keys['KeyD']=true" ontouchend="keys['KeyD']=false">►</button>
@@ -212,7 +215,7 @@ function startGame() {
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
   ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | ЛКМ — ставить, ПКМ — ломать, 1-9 — блоки, Enter — чат';
+    document.getElementById('status').innerText = 'Онлайн | ЛКМ — ставить, ПКМ — ломать, F по Рулю — завести машину';
     document.getElementById('status').style.color = '#4CAF50';
     ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
   };
@@ -230,6 +233,13 @@ function startGame() {
     } else if (msg.type === 'block') {
       const k = `${msg.x},${msg.y},${msg.z}`;
       if (msg.color) blocks[k] = msg.color; else delete blocks[k];
+    } else if (msg.type === 'shift') {
+      // Если стоим на едущей машине — двигаемся вместе с ней
+      const under = `${Math.round(pos.x)},${Math.round(pos.y - 0.7)},${Math.round(pos.z)}`;
+      if (msg.keys.includes(under)) {
+        pos.x += msg.dx;
+        pos.z += msg.dz;
+      }
     } else if (msg.type === 'chat') {
       addMsg(msg.nick, msg.text);
     }
@@ -264,7 +274,6 @@ function getLookBlock(placeMode) {
   return null;
 }
 
-// Определяем направление взгляда по сторонам света для конвейера
 function getFacingDir() {
   const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
   if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? 'E' : 'W';
@@ -274,9 +283,12 @@ function placeBlock() {
   const target = getLookBlock(true);
   if (!target) return;
   const { bx, by, bz } = target;
-  if (Math.abs(bx - pos.x) < 0.72 && Math.abs(bz - pos.z) < 0.72 && (by - pos.y) > -0.9 && (by - pos.y) < 1.0) return;
+  if (Math.abs(bx - pos.x) < 0.7 && Math.abs(bz - pos.z) < 0.7 && (by - pos.y) > -0.8 && (by - pos.y) < 0.9) return;
   let blockVal = selColor;
-  if (selColor === '#FFEB3B') blockVal = '#FFEB3B:' + getFacingDir();
+  // Конвейер, Поршень и Руль-Активатор запоминают направление взгляда
+  if (selColor === '#FFEB3B' || selColor === '#9C27B0' || selColor === '#FF9800') {
+    blockVal = selColor + ':' + getFacingDir();
+  }
   blocks[`${bx},${by},${bz}`] = blockVal;
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: blockVal }));
 }
@@ -287,6 +299,13 @@ function removeBlock() {
   const { bx, by, bz } = target;
   delete blocks[`${bx},${by},${bz}`];
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: null }));
+}
+
+function activateBlock() {
+  const target = getLookBlock(false);
+  if (!target) return;
+  const { bx, by, bz } = target;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'activate', x: bx, y: by, z: bz }));
 }
 
 function sendChat() {
@@ -302,7 +321,10 @@ function sendChat() {
   }
 }
 
-function jump() { if (onGround) { velY = 6.2; onGround = false; } }
+// Увеличен импульс прыжка (7.4), чтобы легко запрыгивать на блоки высотой 1 метр
+function jump() { if (onGround) { velY = 7.4; onGround = false; } }
+
+const slotKeys = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
 
 window.addEventListener('keydown', e => {
   if (!gameStarted) return;
@@ -319,19 +341,21 @@ window.addEventListener('keydown', e => {
     chatIn.focus();
     return;
   }
-  if (e.key >= '1' && e.key <= '9') {
+  const sIdx = slotKeys.indexOf(e.code);
+  if (sIdx !== -1) {
     const slots = document.querySelectorAll('.block-slot');
-    if (slots[Number(e.key) - 1]) slots[Number(e.key) - 1].click();
+    if (slots[sIdx]) slots[sIdx].click();
   }
   keys[e.code] = true;
   if (e.code === 'Space') jump();
+  if (e.code === 'KeyF') activateBlock();
   if (e.code === 'KeyE') placeBlock();
   if (e.code === 'KeyQ') removeBlock();
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 
 function checkCollision(nx, ny, nz) {
-  const r = 0.28, hBot = 0.5, hTop = 0.6;
+  const r = 0.26, hBot = 0.48, hTop = 0.55;
   const minX = Math.round(nx - r), maxX = Math.round(nx + r);
   const minY = Math.round(ny - hBot), maxY = Math.round(ny + hTop);
   const minZ = Math.round(nz - r), maxZ = Math.round(nz + r);
@@ -404,7 +428,7 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, hi
     }
   }
 
-  // Рисуем стрелку направления на верхней грани конвейера
+  // Рисуем стрелку направления на конвейере, поршне и руле
   if (dir) {
     let ax = 0, az = 0;
     if (dir === 'N') az = -0.32;
@@ -418,7 +442,7 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, hi
       ctx.beginPath();
       ctx.moveTo(tip.x, tip.y); ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y);
       ctx.closePath();
-      ctx.fillStyle = '#333333';
+      ctx.fillStyle = (color === '#FFEB3B') ? '#222222' : '#FFFFFF';
       ctx.fill();
     }
   }
@@ -444,7 +468,7 @@ function loop(now) {
     const bCol = bParts[0].toLowerCase();
     const bDir = bParts[1] || 'N';
     if (bCol === '#2196f3') speed *= 2.0;
-    if (bCol === '#f44336') { velY = 10.5; onGround = false; }
+    if (bCol === '#f44336' || bCol === '#76ff03') { velY = 10.5; onGround = false; }
     if (bCol === '#ffeb3b') {
       const cSpd = 2.8 * dt;
       if (bDir === 'N' && !checkCollision(pos.x, pos.y, pos.z - cSpd)) pos.z -= cSpd;
@@ -513,12 +537,12 @@ function loop(now) {
         const w = ctx.measureText(p.nick).width + 10;
         ctx.fillRect(topPos.x - w/2, topPos.y - 20, w, 20);
         ctx.fillStyle = 'white';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.nick, topPos.x, topPos.y - 5);
-      }
-    }
+ctx.textAlign = 'center';
+ctx.fillText(p.nick, topPos.x, topPos.y - 5);
   }
-}
+    }
+      }
+        }
 requestAnimationFrame(loop);
 </script>
 </body>
