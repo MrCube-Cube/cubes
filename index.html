@@ -80,7 +80,8 @@ for (let x = -12; x <= 12; x++) {
   for (let z = -12; z <= 12; z++) {
     blocks[`${x},0,${z}`] = '#4CAF50';
     blocks[`${x},-1,${z}`] = '#8D6E63';
-    blocks[`${x},-2,${z}`] = '#9E9E9E';
+    blocks[`${x},-2,${z}`] = '#8D6E63';
+    for (let y = -3; y >= -6; y--) blocks[`${x},${y},${z}`] = '#9E9E9E';
   }
 }
 
@@ -262,13 +263,22 @@ function getLookBlock(placeMode) {
   }
   return null;
 }
+
+// Определяем направление взгляда по сторонам света для конвейера
+function getFacingDir() {
+  const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
+  if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? 'E' : 'W';
+  return dz > 0 ? 'S' : 'N';
+}
 function placeBlock() {
   const target = getLookBlock(true);
   if (!target) return;
   const { bx, by, bz } = target;
   if (Math.abs(bx - pos.x) < 0.72 && Math.abs(bz - pos.z) < 0.72 && (by - pos.y) > -0.9 && (by - pos.y) < 1.0) return;
-  blocks[`${bx},${by},${bz}`] = selColor;
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: selColor }));
+  let blockVal = selColor;
+  if (selColor === '#FFEB3B') blockVal = '#FFEB3B:' + getFacingDir();
+  blocks[`${bx},${by},${bz}`] = blockVal;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: blockVal }));
 }
 
 function removeBlock() {
@@ -357,7 +367,11 @@ function project3D(x, y, z, camX, camY, camZ) {
   return { x: canvas.width / 2 + (rx / fz) * fov, y: canvas.height / 2 - (ry / fz) * fov, z: fz };
 }
 
-function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ, highlight) {
+function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, highlight) {
+  const parts = rawColor.split(':');
+  const color = parts[0];
+  const dir = parts[1] || '';
+
   const hx = sizeX / 2, hy = sizeY / 2, hz = sizeZ / 2;
   const v = new Array(
     project3D(x-hx, y-hy, z-hz, camX, camY, camZ), project3D(x+hx, y-hy, z-hz, camX, camY, camZ),
@@ -389,6 +403,26 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ, highl
       ctx.stroke();
     }
   }
+
+  // Рисуем стрелку направления на верхней грани конвейера
+  if (dir) {
+    let ax = 0, az = 0;
+    if (dir === 'N') az = -0.32;
+    if (dir === 'S') az = 0.32;
+    if (dir === 'E') ax = 0.32;
+    if (dir === 'W') ax = -0.32;
+    const tip = project3D(x + ax, y + hy + 0.02, z + az, camX, camY, camZ);
+    const left = project3D(x - ax * 0.7 - az * 0.65, y + hy + 0.02, z - az * 0.7 + ax * 0.65, camX, camY, camZ);
+    const right = project3D(x - ax * 0.7 + az * 0.65, y + hy + 0.02, z - az * 0.7 - ax * 0.65, camX, camY, camZ);
+    if (tip && left && right) {
+      ctx.beginPath();
+      ctx.moveTo(tip.x, tip.y); ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y);
+      ctx.closePath();
+      ctx.fillStyle = '#333333';
+      ctx.fill();
+    }
+  }
+
   return project3D(x, y + hy + 0.3, z, camX, camY, camZ);
 }
 
@@ -404,11 +438,20 @@ function loop(now) {
 
   let speed = ((keys['ShiftLeft'] || keys['ShiftRight']) ? 5.6 : 3.2) * dt;
   const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 0.6)},${Math.round(pos.z)}`;
-  const col = blocks[underKey];
-  if (col) {
-    if (col.toLowerCase() === '#2196f3') speed *= 2.0;
-    if (col.toLowerCase() === '#f44336') { velY = 10.5; onGround = false; }
-    if (col.toLowerCase() === '#ffeb3b' && !checkCollision(pos.x, pos.y, pos.z - 2.5 * dt)) pos.z -= 2.5 * dt;
+  const rawBlock = blocks[underKey];
+  if (rawBlock) {
+    const bParts = rawBlock.split(':');
+    const bCol = bParts[0].toLowerCase();
+    const bDir = bParts[1] || 'N';
+    if (bCol === '#2196f3') speed *= 2.0;
+    if (bCol === '#f44336') { velY = 10.5; onGround = false; }
+    if (bCol === '#ffeb3b') {
+      const cSpd = 2.8 * dt;
+      if (bDir === 'N' && !checkCollision(pos.x, pos.y, pos.z - cSpd)) pos.z -= cSpd;
+      if (bDir === 'S' && !checkCollision(pos.x, pos.y, pos.z + cSpd)) pos.z += cSpd;
+      if (bDir === 'E' && !checkCollision(pos.x + cSpd, pos.y, pos.z)) pos.x += cSpd;
+      if (bDir === 'W' && !checkCollision(pos.x - cSpd, pos.y, pos.z)) pos.x -= cSpd;
+    }
   }
 
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
@@ -446,7 +489,7 @@ function loop(now) {
   for (let k in blocks) {
     const [x, y, z] = k.split(',').map(Number);
     const dist = (x - camX)**2 + (y - camY)**2 + (z - camZ)**2;
-    if (dist > 220) continue; // Оптимизация: рисуем блоки в радиусе 15 метров
+    if (dist > 220) continue;
     renderList.push({ type: 'block', key: k, x, y, z, color: blocks[k], dist });
   }
   for (let id in players) {
