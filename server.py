@@ -1,6 +1,8 @@
 import asyncio
 import json
+import math
 import os
+import random
 from http import HTTPStatus
 import websockets
 from websockets.http11 import Response
@@ -8,6 +10,8 @@ from websockets.datastructures import Headers
 
 players = {}
 blocks = {}
+mobs = {}
+fireballs = []
 
 for x in range(-12, 13):
     for z in range(-12, 13):
@@ -18,8 +22,7 @@ for x in range(-12, 13):
             blocks[f"{x},{y},{z}"] = "#9E9E9E"
 
 connected = set()
-vehicles = {} # driver_id -> {"wheel": key, "dx": 0, "dz": 0, "prog": 0.0}
-
+vehicles = {}
 DIRS = {"N": (0, 0, -1), "S": (0, 0, 1), "E": (1, 0, 0), "W": (-1, 0, 0)}
 
 async def broadcast(message):
@@ -42,7 +45,6 @@ def get_connected_vehicle(start_key):
         if len(visited) > 45:
             break
         cx, cy, cz = map(int, curr.split(","))
-        # Слизь и руль клеят всё вокруг; остальные блоки приклеиваются к слизи/рулю
         for dx, dy, dz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
             nk = f"{cx+dx},{cy+dy},{cz+dz}"
             if nk in blocks and nk not in visited:
@@ -50,15 +52,15 @@ def get_connected_vehicle(start_key):
                 if col in ("#FF9800", "#76FF03") or ncol in ("#FF9800", "#76FF03", "#212121"):
                     queue.append(nk)
     return visited if has_wheel else set()
-
 async def engine_loop():
     piston_timer = 0.0
+    mob_net_timer = 0.0
     dt = 0.05
     while True:
         await asyncio.sleep(dt)
         piston_timer += dt
+        mob_net_timer += dt
 
-        # 1. Плавное движение управляемых машин (20 раз в секунду)
         for pid, v in list(vehicles.items()):
             if pid not in players or v["wheel"] not in blocks:
                 vehicles.pop(pid, None)
@@ -69,13 +71,10 @@ async def engine_loop():
                     v["prog"] = 0
                     await broadcast({"type": "veh_sync", "keys": list(get_connected_vehicle(v["wheel"])), "ox": 0, "oz": 0})
                 continue
-
             veh_keys = get_connected_vehicle(v["wheel"])
             if not veh_keys:
                 vehicles.pop(pid, None)
                 continue
-
-            # Проверяем препятствие впереди
             blocked = False
             for vk in veh_keys:
                 vx, vy, vz = map(int, vk.split(","))
@@ -86,15 +85,11 @@ async def engine_loop():
                 if nk in blocks and nk not in veh_keys:
                     blocked = True
                     break
-
             if blocked:
                 v["prog"] = 0
                 await broadcast({"type": "veh_sync", "keys": list(veh_keys), "ox": 0, "oz": 0})
                 continue
-
-            step_delta = 3.2 * dt # Скорость машины: 3.2 блока/сек плавно
-            v["prog"] += step_delta
-
+            v["prog"] += 3.2 * dt
             if v["prog"] >= 1.0:
                 v["prog"] -= 1.0
                 moved_data = {vk: blocks.pop(vk) for vk in veh_keys}
@@ -109,16 +104,12 @@ async def engine_loop():
                 await broadcast({"type": "veh_step", "old": list(veh_keys), "new_blocks": {k: blocks[k] for k in new_keys}, "dx": dx, "dz": dz, "ox": dx * v["prog"], "oz": dz * v["prog"]})
             else:
                 await broadcast({"type": "veh_sync", "keys": list(veh_keys), "ox": dx * v["prog"], "oz": dz * v["prog"]})
-
-        # 2. Работа поршней (раз в 0.7 сек)
         if piston_timer >= 0.7:
             piston_timer = 0.0
             changes = []
-            pistons = [(k, v) for k, v in list(blocks.items()) if v.startswith("#9C27B0")]
-            for k, val in pistons:
+            for k, val in [(k, v) for k, v in list(blocks.items()) if v.startswith("#9C27B0")]:
                 parts = val.split(":")
-                d_code = parts[1] if len(parts) > 1 else "N"
-                dx, dy, dz = DIRS.get(d_code, (0, 0, -1))
+                dx, dy, dz = DIRS.get(parts[1] if len(parts) > 1 else "N", (0, 0, -1))
                 px, py, pz = map(int, k.split(","))
                 chain = []
                 for step in range(1, 7):
@@ -138,6 +129,65 @@ async def engine_loop():
             for ch in changes:
                 await broadcast({"type": "block", **ch})
 
+        if mobs and players:
+            for mid, m in list(mobs.items()):
+                m["cd"] = max(0.0, m["cd"] - dt)
+                nearest_pid, nearest_p, min_dist = None, None, 999.0
+                for pid, p in players.items():
+                    d = math.hypot(p["x"] - m["x"], p["z"] - m["z"])
+                    if d < min_dist:
+                        min_dist = d
+                        nearest_pid = pid
+                        nearest_p = p
+                if not nearest_p:
+                    continue
+
+                if m["type"] == "blaze2":
+                    m["y"] += (1.8 - m["y"]) * 2.0 * dt
+                    if 4.5 < min_dist < 22:
+                        ang = math.atan2(nearest_p["z"] - m["z"], nearest_p["x"] - m["x"])
+                        m["x"] += math.cos(ang) * 1.8 * dt
+                        m["z"] += math.sin(ang) * 1.8 * dt
+                    if min_dist < 1.8 and m["cd"] <= 0:
+                        m["cd"] = 1.5
+                        await broadcast({"type": "hurt", "target": nearest_pid, "dmg": 15, "from_x": m["x"], "from_z": m["z"]})
+                    elif min_dist < 16 and m["cd"] <= 0:
+                        m["cd"] = 2.4
+                        dx = nearest_p["x"] - m["x"]
+                        dy = (nearest_p["y"] + 0.2) - m["y"]
+                        dz = nearest_p["z"] - m["z"]
+                        dist3 = max(0.1, math.sqrt(dx*dx + dy*dy + dz*dz))
+                        fireballs.append({"x": m["x"], "y": m["y"], "z": m["z"], "vx": (dx/dist3)*8.5, "vy": (dy/dist3)*8.5, "vz": (dz/dist3)*8.5, "life": 3.0})
+
+                elif m["type"] == "wolf":
+                    if 1.2 < min_dist < 20:
+                        ang = math.atan2(nearest_p["z"] - m["z"], nearest_p["x"] - m["x"])
+                        nx = m["x"] + math.cos(ang) * 3.1 * dt
+                        nz = m["z"] + math.sin(ang) * 3.1 * dt
+                        m["y"] = 2.0 if f"{round(nx)},1,{round(nz)}" in blocks else 1.0
+                        m["x"], m["z"] = nx, nz
+                    if min_dist <= 1.4 and m["cd"] <= 0:
+                        m["cd"] = 1.2
+                        await broadcast({"type": "hurt", "target": nearest_pid, "dmg": 10, "from_x": m["x"], "from_z": m["z"]})
+        for fb in list(fireballs):
+            fb["x"] += fb["vx"] * dt
+            fb["y"] += fb["vy"] * dt
+            fb["z"] += fb["vz"] * dt
+            fb["life"] -= dt
+            hit = False
+            for pid, p in players.items():
+                if math.hypot(p["x"] - fb["x"], p["z"] - fb["z"]) < 0.8 and abs(p["y"] - fb["y"]) < 1.1:
+                    await broadcast({"type": "hurt", "target": pid, "dmg": 12, "from_x": fb["x"], "from_z": fb["z"]})
+                    hit = True
+                    break
+            bkey = f"{round(fb['x'])},{round(fb['y'])},{round(fb['z'])}"
+            if hit or fb["life"] <= 0 or bkey in blocks:
+                fireballs.remove(fb)
+
+        if mob_net_timer >= 0.1 and (mobs or fireballs):
+            mob_net_timer = 0.0
+            await broadcast({"type": "mobs", "mobs": mobs, "fireballs": fireballs})
+
 def process_request(connection, request):
     if request.headers.get("Upgrade", "").lower() != "websocket":
         with open("index.html", "rb") as f:
@@ -152,13 +202,8 @@ async def handler(ws):
         async for raw_msg in ws:
             msg = json.loads(raw_msg)
             if msg["type"] == "join":
-                players[player_id] = {
-                    "nick": (msg.get("nick") or "Куб")[:16],
-                    "c1": msg.get("c1", "#ff0055"),
-                    "c2": msg.get("c2", "#00ddff"),
-                    "x": 0, "y": 1.5, "z": 0
-                }
-                await ws.send(json.dumps({"type": "init", "id": player_id, "blocks": blocks, "players": players}))
+                players[player_id] = {"nick": (msg.get("nick") or "Куб")[:16], "c1": msg.get("c1", "#ff0055"), "c2": msg.get("c2", "#00ddff"), "x": 0, "y": 1.5, "z": 0, "hp": 100}
+                await ws.send(json.dumps({"type": "init", "id": player_id, "blocks": blocks, "players": players, "mobs": mobs}))
                 await broadcast({"type": "players", "players": players})
             elif msg["type"] == "color" and player_id in players:
                 players[player_id]["c1"] = msg.get("c1", "#ff0055")
@@ -176,6 +221,29 @@ async def handler(ws):
                 else:
                     blocks[key] = msg["color"]
                 await broadcast({"type": "block", "x": msg["x"], "y": msg["y"], "z": msg["z"], "color": msg["color"]})
+            elif msg["type"] == "spawn_mob":
+                if len(mobs) < 15:
+                    mid = str(random.randint(10000, 99999))
+                    mtype = msg.get("mob", "blaze2")
+                    max_hp = 80 if mtype == "blaze2" else 30
+                    mobs[mid] = {"type": mtype, "x": float(msg["x"]), "y": float(msg["y"]) + 0.5, "z": float(msg["z"]), "hp": max_hp, "max_hp": max_hp, "cd": 1.0}
+                    await broadcast({"type": "mobs", "mobs": mobs, "fireballs": fireballs})
+            elif msg["type"] == "hit":
+                tid = msg.get("target")
+                dmg = int(msg.get("dmg", 15))
+                if tid in mobs:
+                    mobs[tid]["hp"] -= dmg
+                    if player_id in players:
+                        px, pz = players[player_id]["x"], players[player_id]["z"]
+                        ang = math.atan2(mobs[tid]["z"] - pz, mobs[tid]["x"] - px)
+                        mobs[tid]["x"] += math.cos(ang) * 0.8
+                        mobs[tid]["z"] += math.sin(ang) * 0.8
+                    if mobs[tid]["hp"] <= 0:
+                        mobs.pop(tid, None)
+                    await broadcast({"type": "mobs", "mobs": mobs, "fireballs": fireballs})
+                elif tid in players and player_id in players:
+                    px, pz = players[player_id]["x"], players[player_id]["z"]
+                    await broadcast({"type": "hurt", "target": tid, "dmg": dmg, "from_x": px, "from_z": pz})
             elif msg["type"] == "drive_toggle" and player_id in players:
                 if player_id in vehicles:
                     v = vehicles.pop(player_id)
@@ -184,12 +252,11 @@ async def handler(ws):
                 else:
                     key = f"{msg['x']},{msg['y']},{msg['z']}"
                     if key in blocks and blocks[key].startswith("#FF9800"):
-                        veh = get_connected_vehicle(key)
-                        if veh:
+                        if get_connected_vehicle(key):
                             vehicles[player_id] = {"wheel": key, "dx": 0, "dz": 0, "prog": 0.0}
                             await ws.send(json.dumps({"type": "driving", "active": True}))
                         else:
-                            await ws.send(json.dumps({"type": "chat", "nick": "Система", "text": "Приклей к Рулю хотя бы 1 блок Колёс через Слизь!"}))
+                            await ws.send(json.dumps({"type": "chat", "nick": "Система", "text": "Приклей к Рулю Колёса через Слизь!"}))
             elif msg["type"] == "drive_input" and player_id in vehicles:
                 vehicles[player_id]["dx"] = max(-1, min(1, int(msg.get("dx", 0))))
                 vehicles[player_id]["dz"] = max(-1, min(1, int(msg.get("dz", 0))))
