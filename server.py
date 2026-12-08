@@ -7,7 +7,15 @@ from websockets.http11 import Response
 from websockets.datastructures import Headers
 
 players = {}
-blocks = {f"{x},0,{z}": "#4CAF50" for x in range(-6, 7) for z in range(-6, 7)}
+blocks = {}
+
+# Генерируем огромную платформу 25x25 в 3 слоя: трава, земля, камень
+for x in range(-12, 13):
+    for z in range(-12, 13):
+        blocks[f"{x},0,{z}"] = "#4CAF50"   # Трава
+        blocks[f"{x},-1,{z}"] = "#8D6E63"  # Земля
+        blocks[f"{x},-2,{z}"] = "#9E9E9E"  # Камень
+
 connected = set()
 
 async def broadcast(message):
@@ -55,7 +63,7 @@ async def handler(ws):
                     "nick": (msg.get("nick") or "Куб")[:16],
                     "c1": msg.get("c1", "#ff0055"),
                     "c2": msg.get("c2", "#00ddff"),
-                    "x": 0, "y": 1, "z": 0
+                    "x": 0, "y": 1.5, "z": 0
                 }
                 await ws.send(json.dumps({"type": "init", "id": player_id, "blocks": blocks, "players": players}))
                 await broadcast({"type": "players", "players": players})
