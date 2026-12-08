@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>CubeSandbox 3D</title>
 <style>
-  body { margin: 0; overflow: hidden; font-family: sans-serif; background: #1e272e; color: white; user-select: none; }
+  body { margin: 0; overflow: hidden; font-family: sans-serif; background: #1e272e; color: white; user-select: none; touch-action: none; }
   canvas { display: block; cursor: crosshair; }
   #login { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
   input, button { padding: 10px; font-size: 16px; border-radius: 6px; border: none; }
   button { background: #4CAF50; color: white; cursor: pointer; font-weight: bold; }
-  #ui { position: fixed; top: 10px; left: 10px; display: none; flex-direction: column; gap: 8px; }
-  #palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 90vw; }
+  #ui { position: fixed; top: 10px; left: 10px; display: none; flex-direction: column; gap: 8px; z-index: 5; }
+  #palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 92vw; }
   .color-btn { width: 32px; height: 32px; border: 2px solid white; cursor: pointer; border-radius: 4px; }
   .active-btn { outline: 3px solid #fff; transform: scale(1.15); }
   #status { background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; font-size: 12px; width: fit-content; }
-  #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 22px; color: rgba(255,255,255,0.8); pointer-events: none; display: none; }
-  #chat { position: fixed; bottom: 10px; left: 10px; width: 300px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; }
-  #messages { height: 100px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
-  #mobile-controls { position: fixed; bottom: 10px; right: 10px; display: none; grid-template-columns: repeat(3, 46px); gap: 5px; }
-  .m-btn { background: rgba(255,255,255,0.25); height: 46px; font-size: 18px; }
+  #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(255,255,255,0.85); pointer-events: none; display: none; text-shadow: 0 0 3px black; }
+  #chat { position: fixed; bottom: 10px; left: 10px; width: 290px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; z-index: 5; }
+  #messages { height: 95px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
+  #mobile-controls { position: fixed; bottom: 15px; right: 15px; display: none; grid-template-columns: repeat(3, 48px); gap: 6px; z-index: 5; }
+  .m-btn { background: rgba(255,255,255,0.28); height: 48px; font-size: 18px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@
 <div id="crosshair">+</div>
 
 <div id="ui">
-  <div id="status">Подключение... | Shift — спринт, ЛКМ — обзор</div>
+  <div id="status">Подключение...</div>
   <div id="palette">
     <div class="color-btn active-btn" style="background:#4CAF50" onclick="pickColor(this, '#4CAF50')" title="Трава"></div>
     <div class="color-btn" style="background:#8D6E63" onclick="pickColor(this, '#8D6E63')" title="Земля / Дерево"></div>
@@ -49,8 +49,6 @@
     <div class="color-btn" style="background:#2196F3" onclick="pickColor(this, '#2196F3')" title="Ускоритель"></div>
     <div class="color-btn" style="background:#FFEB3B" onclick="pickColor(this, '#FFEB3B')" title="Конвейер"></div>
     <div class="color-btn" style="background:#9C27B0" onclick="pickColor(this, '#9C27B0')" title="Мотор (Create)"></div>
-    <button onclick="placeBlock()">+ Блок (E)</button>
-    <button onclick="removeBlock()" style="background:#666">- Удалить (Q)</button>
   </div>
 </div>
 
@@ -78,7 +76,7 @@ window.addEventListener('resize', resize); resize();
 let ws, myId = 'local', selColor = '#4CAF50', keys = {};
 let blocks = {}, players = {};
 let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
-let yaw = 0, pitch = 0, dragging = false, lastX = 0, lastY = 0;
+let yaw = 0, pitch = -0.2;
 
 for (let x = -6; x <= 6; x++) {
   for (let z = -6; z <= 6; z++) blocks[`${x},0,${z}`] = '#4CAF50';
@@ -92,13 +90,63 @@ window.onload = () => {
   }
 };
 
-canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-window.addEventListener('mouseup', () => dragging = false);
+// Отключаем контекстное меню на ПКМ
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+// Управление мышью (как в Minecraft: клик захватывает курсор, ЛКМ ставит, ПКМ ломает)
+canvas.addEventListener('mousedown', e => {
+  if (document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock();
+    return;
+  }
+  if (e.button === 0) placeBlock();
+  if (e.button === 2) removeBlock();
+});
+
 window.addEventListener('mousemove', e => {
-  if (!dragging) return;
-  yaw -= (e.clientX - lastX) * 0.007;
-  pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - lastY) * 0.006));
-  lastX = e.clientX; lastY = e.clientY;
+  if (document.pointerLockElement === canvas) {
+    yaw -= e.movementX * 0.003;
+    pitch = Math.max(-1.3, Math.min(1.3, pitch - e.movementY * 0.003));
+  }
+});
+
+// Управление на телефоне (свайп крутит камеру, тап ставит, удержание 400мс ломает)
+let touchId = null, tStartX = 0, tStartY = 0, tLastX = 0, tLastY = 0, tMoved = false, holdTimer = null;
+
+canvas.addEventListener('touchstart', e => {
+  if (touchId !== null) return;
+  const t = e.changedTouches[0];
+  touchId = t.identifier;
+  tStartX = tLastX = t.clientX;
+  tStartY = tLastY = t.clientY;
+  tMoved = false;
+  holdTimer = setTimeout(() => {
+    if (!tMoved) { removeBlock(); tMoved = true; }
+  }, 400);
+});
+
+canvas.addEventListener('touchmove', e => {
+  for (let t of e.changedTouches) {
+    if (t.identifier === touchId) {
+      if (Math.hypot(t.clientX - tStartX, t.clientY - tStartY) > 10) {
+        tMoved = true;
+        clearTimeout(holdTimer);
+      }
+      yaw -= (t.clientX - tLastX) * 0.006;
+      pitch = Math.max(-1.3, Math.min(1.3, pitch - (t.clientY - tLastY) * 0.006));
+      tLastX = t.clientX; tLastY = t.clientY;
+    }
+  }
+});
+
+canvas.addEventListener('touchend', e => {
+  for (let t of e.changedTouches) {
+    if (t.identifier === touchId) {
+      clearTimeout(holdTimer);
+      if (!tMoved) placeBlock();
+      touchId = null;
+    }
+  }
 });
 
 function pickColor(el, color) {
@@ -135,7 +183,7 @@ function startGame() {
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
   ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | WASD — шаг, Shift — бег, ЛКМ — обзор';
+    document.getElementById('status').innerText = 'Онлайн | Кликни по экрану: ЛКМ — ставить, ПКМ — ломать';
     document.getElementById('status').style.color = '#4CAF50';
     ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
   };
@@ -159,35 +207,38 @@ function startGame() {
   };
 }
 
-// Находим блок по направлению взгляда
+// Точный луч из глаз по центру прицела +
 function getLookBlock(placeMode) {
-  const eyeY = pos.y + 0.4;
-  let lastEmpty = null;
-  for (let d = 1.2; d <= 4.5; d += 0.25) {
-    const lx = Math.round(pos.x - Math.sin(yaw) * Math.cos(pitch) * d);
-    const ly = Math.round(eyeY + Math.sin(pitch) * d);
-    const lz = Math.round(pos.z - Math.cos(yaw) * Math.cos(pitch) * d);
-    const key = `${lx},${ly},${lz}`;
+  const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
+  const dirX = -Math.sin(yaw) * Math.cos(pitch);
+  const dirY = Math.sin(pitch);
+  const dirZ = -Math.cos(yaw) * Math.cos(pitch);
+
+  let prev = null;
+  for (let d = 0.4; d <= 5.5; d += 0.05) {
+    const bx = Math.round(eyeX + dirX * d);
+    const by = Math.round(eyeY + dirY * d);
+    const bz = Math.round(eyeZ + dirZ * d);
+    const key = `${bx},${by},${bz}`;
+
     if (blocks[key]) {
-      return placeMode ? lastEmpty : { bx: lx, by: ly, bz: lz };
+      return placeMode ? prev : { bx, by, bz };
     }
-    lastEmpty = { bx: lx, by: ly, bz: lz };
+    prev = { bx, by, bz };
   }
-  return placeMode ? {
-    bx: Math.round(pos.x - Math.sin(yaw) * 2.2),
-    by: Math.round(eyeY + Math.sin(pitch) * 2.2),
-    bz: Math.round(pos.z - Math.cos(yaw) * 2.2)
-  } : null;
+  return null;
 }
 
 function placeBlock() {
   const target = getLookBlock(true);
   if (!target) return;
   const { bx, by, bz } = target;
-  if (Math.abs(bx - pos.x) < 0.7 && Math.abs(bz - pos.z) < 0.7 && Math.abs(by - pos.y) < 0.9) return;
+  // Не ставим блок внутрь самого игрока
+  if (Math.abs(bx - pos.x) < 0.72 && Math.abs(bz - pos.z) < 0.72 && (by - pos.y) > -0.9 && (by - pos.y) < 1.0) return;
   blocks[`${bx},${by},${bz}`] = selColor;
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: selColor }));
 }
+
 function removeBlock() {
   const target = getLookBlock(false);
   if (!target) return;
@@ -195,6 +246,7 @@ function removeBlock() {
   delete blocks[`${bx},${by},${bz}`];
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: null }));
 }
+
 function sendChat() {
   const inp = document.getElementById('chat-in');
   const txt = inp.value.trim();
@@ -218,7 +270,6 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 
-// Проверка столкновений игрока (хитбокс 0.6 x 1.2) с блоками
 function checkCollision(nx, ny, nz) {
   const r = 0.28, hBot = 0.5, hTop = 0.6;
   const minX = Math.round(nx - r), maxX = Math.round(nx + r);
@@ -256,7 +307,7 @@ function project3D(x, y, z, camX, camY, camZ) {
   return { x: canvas.width / 2 + (rx / fz) * fov, y: canvas.height / 2 - (ry / fz) * fov, z: fz };
 }
 
-function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ) {
+function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ, highlight) {
   const hx = sizeX / 2, hy = sizeY / 2, hz = sizeZ / 2;
   const v = new Array(
     project3D(x-hx, y-hy, z-hz, camX, camY, camZ), project3D(x+hx, y-hy, z-hz, camX, camY, camZ),
@@ -283,7 +334,9 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ) {
       ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
       ctx.closePath();
       ctx.fillStyle = f.col; ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.stroke();
+      ctx.strokeStyle = highlight ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = highlight ? 2 : 1;
+      ctx.stroke();
     }
   }
   return project3D(x, y + hy + 0.3, z, camX, camY, camZ);
@@ -294,7 +347,6 @@ function loop() {
   ctx.fillStyle = '#87CEEB';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Обычный шаг 0.045, с зажатым Shift — спринт 0.095
   let speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 0.095 : 0.045;
   const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 0.6)},${Math.round(pos.z)}`;
   const col = blocks[underKey];
@@ -311,11 +363,9 @@ function loop() {
   if (keys['KeyA']) { moveX -= cos * speed; moveZ += sin * speed; }
   if (keys['KeyD']) { moveX += cos * speed; moveZ -= sin * speed; }
 
-  // Движение с проверкой стен по X и Z отдельно (чтобы скользить вдоль стен)
   if (!checkCollision(pos.x + moveX, pos.y, pos.z)) pos.x += moveX;
   if (!checkCollision(pos.x, pos.y, pos.z + moveZ)) pos.z += moveZ;
 
-  // Гравитация и проверка пола/потолка
   velY -= 0.012;
   if (!checkCollision(pos.x, pos.y + velY, pos.z)) {
     pos.y += velY;
@@ -325,24 +375,22 @@ function loop() {
     velY = 0;
   }
 
-  // Если упал в бездну — возвращаем на спавн
   if (pos.y < -15) { pos = { x: 0, y: 2, z: 0 }; velY = 0; }
 
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z }));
 
-  // Камера строго от первого лица (из глаз куба)
-  const camX = pos.x;
-  const camY = pos.y + 0.4;
-  const camZ = pos.z;
+  const camX = pos.x, camY = pos.y + 0.4, camZ = pos.z;
+  const aimed = getLookBlock(false);
+  const aimedKey = aimed ? `${aimed.bx},${aimed.by},${aimed.bz}` : '';
 
   let renderList = new Array();
   for (let k in blocks) {
     const [x, y, z] = k.split(',').map(Number);
     const dist = (x - camX)**2 + (y - camY)**2 + (z - camZ)**2;
-    renderList.push({ type: 'block', x, y, z, color: blocks[k], dist });
+    renderList.push({ type: 'block', key: k, x, y, z, color: blocks[k], dist });
   }
   for (let id in players) {
-    if (id === myId) continue; // Свой куб от первого лица не перекрывает экран
+    if (id === myId) continue;
     const p = players[id];
     const dist = (p.x - camX)**2 + (p.y - camY)**2 + (p.z - camZ)**2;
     renderList.push({ type: 'player', x: p.x, y: p.y, z: p.z, p, dist });
@@ -351,11 +399,11 @@ function loop() {
 
   for (let item of renderList) {
     if (item.type === 'block') {
-      draw3DCube(item.x, item.y, item.z, 1, 1, 1, item.color, camX, camY, camZ);
+      draw3DCube(item.x, item.y, item.z, 1, 1, 1, item.color, camX, camY, camZ, item.key === aimedKey);
     } else {
       const p = item.p;
-      draw3DCube(item.x, item.y - 0.25, item.z, 0.8, 0.5, 0.8, p.c2, camX, camY, camZ);
-      const topPos = draw3DCube(item.x, item.y + 0.25, item.z, 0.8, 0.5, 0.8, p.c1, camX, camY, camZ);
+      draw3DCube(item.x, item.y - 0.25, item.z, 0.8, 0.5, 0.8, p.c2, camX, camY, camZ, false);
+      const topPos = draw3DCube(item.x, item.y + 0.25, item.z, 0.8, 0.5, 0.8, p.c1, camX, camY, camZ, false);
       if (topPos) {
         ctx.font = 'bold 14px sans-serif';
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
