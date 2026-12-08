@@ -6,18 +6,18 @@
 <title>CubeSandbox 3D</title>
 <style>
   body { margin: 0; overflow: hidden; font-family: sans-serif; background: #1e272e; color: white; user-select: none; }
-  canvas { display: block; cursor: grab; }
-  canvas:active { cursor: grabbing; }
+  canvas { display: block; cursor: crosshair; }
   #login { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
   input, button { padding: 10px; font-size: 16px; border-radius: 6px; border: none; }
   button { background: #4CAF50; color: white; cursor: pointer; font-weight: bold; }
   #ui { position: fixed; top: 10px; left: 10px; display: none; flex-direction: column; gap: 8px; }
-  #palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .color-btn { width: 34px; height: 34px; border: 2px solid white; cursor: pointer; border-radius: 4px; }
-  .active-btn { outline: 3px solid #fff; transform: scale(1.12); }
-  #status { background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; font-size: 13px; width: fit-content; }
+  #palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 90vw; }
+  .color-btn { width: 32px; height: 32px; border: 2px solid white; cursor: pointer; border-radius: 4px; }
+  .active-btn { outline: 3px solid #fff; transform: scale(1.15); }
+  #status { background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; font-size: 12px; width: fit-content; }
+  #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 22px; color: rgba(255,255,255,0.8); pointer-events: none; display: none; }
   #chat { position: fixed; bottom: 10px; left: 10px; width: 300px; background: rgba(0,0,0,0.65); padding: 8px; border-radius: 6px; display: none; }
-  #messages { height: 110px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
+  #messages { height: 100px; overflow-y: auto; font-size: 13px; margin-bottom: 5px; word-wrap: break-word; }
   #mobile-controls { position: fixed; bottom: 10px; right: 10px; display: none; grid-template-columns: repeat(3, 46px); gap: 5px; }
   .m-btn { background: rgba(255,255,255,0.25); height: 46px; font-size: 18px; }
 </style>
@@ -35,10 +35,16 @@
   <button onclick="startGame()">ГУЛЯЙ ВАСЯ</button>
 </div>
 
+<div id="crosshair">+</div>
+
 <div id="ui">
-  <div id="status">Подключение...</div>
+  <div id="status">Подключение... | Shift — спринт, ЛКМ — обзор</div>
   <div id="palette">
-    <div class="color-btn active-btn" style="background:#4CAF50" onclick="pickColor(this, '#4CAF50')" title="Обычный"></div>
+    <div class="color-btn active-btn" style="background:#4CAF50" onclick="pickColor(this, '#4CAF50')" title="Трава"></div>
+    <div class="color-btn" style="background:#8D6E63" onclick="pickColor(this, '#8D6E63')" title="Земля / Дерево"></div>
+    <div class="color-btn" style="background:#9E9E9E" onclick="pickColor(this, '#9E9E9E')" title="Камень"></div>
+    <div class="color-btn" style="background:#FFF8E1" onclick="pickColor(this, '#FFF8E1')" title="Белый блок"></div>
+    <div class="color-btn" style="background:#263238" onclick="pickColor(this, '#263238')" title="Тёмный камень"></div>
     <div class="color-btn" style="background:#f44336" onclick="pickColor(this, '#f44336')" title="Батут"></div>
     <div class="color-btn" style="background:#2196F3" onclick="pickColor(this, '#2196F3')" title="Ускоритель"></div>
     <div class="color-btn" style="background:#FFEB3B" onclick="pickColor(this, '#FFEB3B')" title="Конвейер"></div>
@@ -71,8 +77,8 @@ window.addEventListener('resize', resize); resize();
 
 let ws, myId = 'local', selColor = '#4CAF50', keys = {};
 let blocks = {}, players = {};
-let pos = { x: 0, y: 1, z: 0 }, velY = 0;
-let yaw = 0, pitch = 0.35, dragging = false, lastX = 0, lastY = 0;
+let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
+let yaw = 0, pitch = 0, dragging = false, lastX = 0, lastY = 0;
 
 for (let x = -6; x <= 6; x++) {
   for (let z = -6; z <= 6; z++) blocks[`${x},0,${z}`] = '#4CAF50';
@@ -90,8 +96,8 @@ canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; 
 window.addEventListener('mouseup', () => dragging = false);
 window.addEventListener('mousemove', e => {
   if (!dragging) return;
-  yaw -= (e.clientX - lastX) * 0.008;
-  pitch = Math.max(0.05, Math.min(1.3, pitch + (e.clientY - lastY) * 0.006));
+  yaw -= (e.clientX - lastX) * 0.007;
+  pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - lastY) * 0.006));
   lastX = e.clientX; lastY = e.clientY;
 });
 
@@ -119,16 +125,17 @@ function startGame() {
     localStorage.setItem('cube_c1', c1);
     localStorage.setItem('cube_c2', c2);
   }
-  players['local'] = { nick, c1, c2, x: 0, y: 1, z: 0 };
+  players['local'] = { nick, c1, c2, x: 0, y: 1.5, z: 0 };
   document.getElementById('login').style.display = 'none';
   document.getElementById('ui').style.display = 'flex';
   document.getElementById('chat').style.display = 'block';
+  document.getElementById('crosshair').style.display = 'block';
   document.getElementById('mobile-controls').style.display = 'grid';
 
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
   ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | Зажми мышь чтобы крутить камеру';
+    document.getElementById('status').innerText = 'Онлайн | WASD — шаг, Shift — бег, ЛКМ — обзор';
     document.getElementById('status').style.color = '#4CAF50';
     ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
   };
@@ -152,20 +159,39 @@ function startGame() {
   };
 }
 
-function getFrontCoord() {
-  const bx = Math.round(pos.x - Math.sin(yaw) * 1.4);
-  const by = Math.round(pos.y);
-  const bz = Math.round(pos.z - Math.cos(yaw) * 1.4);
-  return { bx, by, bz };
+// Находим блок по направлению взгляда
+function getLookBlock(placeMode) {
+  const eyeY = pos.y + 0.4;
+  let lastEmpty = null;
+  for (let d = 1.2; d <= 4.5; d += 0.25) {
+    const lx = Math.round(pos.x - Math.sin(yaw) * Math.cos(pitch) * d);
+    const ly = Math.round(eyeY + Math.sin(pitch) * d);
+    const lz = Math.round(pos.z - Math.cos(yaw) * Math.cos(pitch) * d);
+    const key = `${lx},${ly},${lz}`;
+    if (blocks[key]) {
+      return placeMode ? lastEmpty : { bx: lx, by: ly, bz: lz };
+    }
+    lastEmpty = { bx: lx, by: ly, bz: lz };
+  }
+  return placeMode ? {
+    bx: Math.round(pos.x - Math.sin(yaw) * 2.2),
+    by: Math.round(eyeY + Math.sin(pitch) * 2.2),
+    bz: Math.round(pos.z - Math.cos(yaw) * 2.2)
+  } : null;
 }
 
 function placeBlock() {
-  const { bx, by, bz } = getFrontCoord();
+  const target = getLookBlock(true);
+  if (!target) return;
+  const { bx, by, bz } = target;
+  if (Math.abs(bx - pos.x) < 0.7 && Math.abs(bz - pos.z) < 0.7 && Math.abs(by - pos.y) < 0.9) return;
   blocks[`${bx},${by},${bz}`] = selColor;
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: selColor }));
 }
 function removeBlock() {
-  const { bx, by, bz } = getFrontCoord();
+  const target = getLookBlock(false);
+  if (!target) return;
+  const { bx, by, bz } = target;
   delete blocks[`${bx},${by},${bz}`];
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: null }));
 }
@@ -180,7 +206,7 @@ function sendChat() {
     addMsg(players[myId]?.nick || 'Ты', txt);
   }
 }
-function jump() { if (Math.abs(velY) < 0.01) velY = 0.25; }
+function jump() { if (onGround) { velY = 0.21; onGround = false; } }
 
 window.addEventListener('keydown', e => {
   if (document.activeElement.tagName !== 'INPUT') {
@@ -191,6 +217,22 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
+
+// Проверка столкновений игрока (хитбокс 0.6 x 1.2) с блоками
+function checkCollision(nx, ny, nz) {
+  const r = 0.28, hBot = 0.5, hTop = 0.6;
+  const minX = Math.round(nx - r), maxX = Math.round(nx + r);
+  const minY = Math.round(ny - hBot), maxY = Math.round(ny + hTop);
+  const minZ = Math.round(nz - r), maxZ = Math.round(nz + r);
+  for (let x = minX; x <= maxX; x++) {
+    for (let y = minY; y <= maxY; y++) {
+      for (let z = minZ; z <= maxZ; z++) {
+        if (blocks[`${x},${y},${z}`]) return true;
+      }
+    }
+  }
+  return false;
+}
 
 function shade(hex, percent) {
   let num = parseInt(hex.replace('#',''), 16),
@@ -209,7 +251,7 @@ function project3D(x, y, z, camX, camY, camZ) {
   let cosP = Math.cos(pitch), sinP = Math.sin(pitch);
   let ry = dy * cosP + rz * sinP;
   let fz = -dy * sinP + rz * cosP;
-  if (fz <= 0.2) return null;
+  if (fz <= 0.15) return null;
   let fov = Math.min(canvas.width, canvas.height) * 0.85;
   return { x: canvas.width / 2 + (rx / fz) * fov, y: canvas.height / 2 - (ry / fz) * fov, z: fz };
 }
@@ -252,31 +294,46 @@ function loop() {
   ctx.fillStyle = '#87CEEB';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  let speed = 0.1;
-  const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 1)},${Math.round(pos.z)}`;
+  // Обычный шаг 0.045, с зажатым Shift — спринт 0.095
+  let speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 0.095 : 0.045;
+  const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 0.6)},${Math.round(pos.z)}`;
   const col = blocks[underKey];
   if (col) {
-    if (col.toLowerCase() === '#2196f3') speed = 0.24;
-    if (col.toLowerCase() === '#f44336') velY = 0.36;
-    if (col.toLowerCase() === '#ffeb3b') pos.z -= 0.08;
+    if (col.toLowerCase() === '#2196f3') speed *= 2.2;
+    if (col.toLowerCase() === '#f44336') { velY = 0.34; onGround = false; }
+    if (col.toLowerCase() === '#ffeb3b' && !checkCollision(pos.x, pos.y, pos.z - 0.05)) pos.z -= 0.05;
   }
 
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
-  if (keys['KeyW']) { pos.x -= sin * speed; pos.z -= cos * speed; }
-  if (keys['KeyS']) { pos.x += sin * speed; pos.z += cos * speed; }
-  if (keys['KeyA']) { pos.x -= cos * speed; pos.z += sin * speed; }
-  if (keys['KeyD']) { pos.x += cos * speed; pos.z -= sin * speed; }
+  let moveX = 0, moveZ = 0;
+  if (keys['KeyW']) { moveX -= sin * speed; moveZ -= cos * speed; }
+  if (keys['KeyS']) { moveX += sin * speed; moveZ += cos * speed; }
+  if (keys['KeyA']) { moveX -= cos * speed; moveZ += sin * speed; }
+  if (keys['KeyD']) { moveX += cos * speed; moveZ -= sin * speed; }
 
-  velY -= 0.015;
-  pos.y += velY;
-  if (pos.y < 1) { pos.y = 1; velY = 0; }
+  // Движение с проверкой стен по X и Z отдельно (чтобы скользить вдоль стен)
+  if (!checkCollision(pos.x + moveX, pos.y, pos.z)) pos.x += moveX;
+  if (!checkCollision(pos.x, pos.y, pos.z + moveZ)) pos.z += moveZ;
+
+  // Гравитация и проверка пола/потолка
+  velY -= 0.012;
+  if (!checkCollision(pos.x, pos.y + velY, pos.z)) {
+    pos.y += velY;
+    onGround = false;
+  } else {
+    if (velY < 0) onGround = true;
+    velY = 0;
+  }
+
+  // Если упал в бездну — возвращаем на спавн
+  if (pos.y < -15) { pos = { x: 0, y: 2, z: 0 }; velY = 0; }
 
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z }));
 
-  const camDist = 7;
-  const camX = pos.x + Math.sin(yaw) * camDist * Math.cos(pitch);
-  const camY = pos.y + Math.sin(pitch) * camDist + 1.5;
-  const camZ = pos.z + Math.cos(yaw) * camDist * Math.cos(pitch);
+  // Камера строго от первого лица (из глаз куба)
+  const camX = pos.x;
+  const camY = pos.y + 0.4;
+  const camZ = pos.z;
 
   let renderList = new Array();
   for (let k in blocks) {
@@ -285,12 +342,10 @@ function loop() {
     renderList.push({ type: 'block', x, y, z, color: blocks[k], dist });
   }
   for (let id in players) {
+    if (id === myId) continue; // Свой куб от первого лица не перекрывает экран
     const p = players[id];
-    const px = (id === myId) ? pos.x : p.x;
-    const py = (id === myId) ? pos.y : p.y;
-    const pz = (id === myId) ? pos.z : p.z;
-    const dist = (px - camX)**2 + (py - camY)**2 + (pz - camZ)**2;
-    renderList.push({ type: 'player', x: px, y: py, z: pz, p, dist });
+    const dist = (p.x - camX)**2 + (p.y - camY)**2 + (p.z - camZ)**2;
+    renderList.push({ type: 'player', x: p.x, y: p.y, z: p.z, p, dist });
   }
   renderList.sort((a, b) => b.dist - a.dist);
 
