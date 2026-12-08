@@ -419,6 +419,15 @@ function sendChat() {
 function jump() { if (onGround) { velY = 7.4; onGround = false; } }
 
 const slotKeys = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','KeyX','KeyC','KeyV'];
+  window.addEventListener('wheel', e => {
+  if (!gameStarted || editHudMode || document.getElementById('settings-modal').style.display === 'flex') return;
+  const slots = Array.from(document.querySelectorAll('.block-slot'));
+  const cur = slots.findIndex(s => s.classList.contains('active-btn'));
+  const dir = e.deltaY > 0 ? 1 : -1;
+  const next = (cur + dir + slots.length) % slots.length;
+  if (slots[next]) slots[next].click();
+});
+
 window.addEventListener('keydown', e => {
   if (!gameStarted) return;
   const chatIn = document.getElementById('chat-in');
