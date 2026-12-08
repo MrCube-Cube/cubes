@@ -9,7 +9,6 @@ from websockets.datastructures import Headers
 players = {}
 blocks = {}
 
-# Генерируем платформу 25x25: 1 слой травы, 2 слоя земли, 4 слоя камня
 for x in range(-12, 13):
     for z in range(-12, 13):
         blocks[f"{x},0,{z}"] = "#4CAF50"
@@ -19,7 +18,7 @@ for x in range(-12, 13):
             blocks[f"{x},{y},{z}"] = "#9E9E9E"
 
 connected = set()
-active_vehicles = set() # Координаты активных рулей-активаторов
+vehicles = {} # driver_id -> {"wheel": key, "dx": 0, "dz": 0, "prog": 0.0}
 
 DIRS = {"N": (0, 0, -1), "S": (0, 0, 1), "E": (1, 0, 0), "W": (-1, 0, 0)}
 
@@ -37,90 +36,107 @@ def get_connected_vehicle(start_key):
         if curr in visited or curr not in blocks:
             continue
         col = blocks[curr].split(":")[0]
-        if col not in ("#FF9800", "#76FF03", "#212121"):
-            continue
         if col == "#212121":
             has_wheel = True
         visited.add(curr)
-        if len(visited) > 40:
+        if len(visited) > 45:
             break
         cx, cy, cz = map(int, curr.split(","))
+        # Слизь и руль клеят всё вокруг; остальные блоки приклеиваются к слизи/рулю
         for dx, dy, dz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
             nk = f"{cx+dx},{cy+dy},{cz+dz}"
             if nk in blocks and nk not in visited:
-                queue.append(nk)
+                ncol = blocks[nk].split(":")[0]
+                if col in ("#FF9800", "#76FF03") or ncol in ("#FF9800", "#76FF03", "#212121"):
+                    queue.append(nk)
     return visited if has_wheel else set()
 
 async def engine_loop():
+    piston_timer = 0.0
+    dt = 0.05
     while True:
-        await asyncio.sleep(0.6)
-        changes = []
+        await asyncio.sleep(dt)
+        piston_timer += dt
 
-        # 1. Работа поршней (толкают цепочку до 6 блоков в направлении стрелки)
-        pistons = [(k, v) for k, v in list(blocks.items()) if v.startswith("#9C27B0")]
-        for k, val in pistons:
-            parts = val.split(":")
-            d_code = parts[1] if len(parts) > 1 else "N"
-            dx, dy, dz = DIRS.get(d_code, (0, 0, -1))
-            px, py, pz = map(int, k.split(","))
-            chain = []
-            for step in range(1, 7):
-                nk = f"{px + dx*step},{py},{pz + dz*step}"
-                if nk in blocks:
-                    if blocks[nk].startswith("#9C27B0"):
-                        chain = []
-                        break
-                    chain.append((px + dx*step, py, pz + dz*step, blocks[nk]))
-                else:
-                    # Нашли пустое место — толкаем всю цепочку на 1 шаг вперёд
-                    for bx, by, bz, bcol in reversed(chain):
-                        blocks.pop(f"{bx},{by},{bz}", None)
-                        blocks[f"{bx+dx},{by},{bz+dz}"] = bcol
-                        changes.append({"x": bx, "y": by, "z": bz, "color": None})
-                        changes.append({"x": bx+dx, "y": by, "z": bz+dz, "color": bcol})
-                    break
-
-        # 2. Работа машин (Руль-активатор + Слизь + Колёса)
-        for v_key in list(active_vehicles):
-            if v_key not in blocks or not blocks[v_key].startswith("#FF9800"):
-                active_vehicles.discard(v_key)
+        # 1. Плавное движение управляемых машин (20 раз в секунду)
+        for pid, v in list(vehicles.items()):
+            if pid not in players or v["wheel"] not in blocks:
+                vehicles.pop(pid, None)
                 continue
-            parts = blocks[v_key].split(":")
-            d_code = parts[1] if len(parts) > 1 else "N"
-            dx, dy, dz = DIRS.get(d_code, (0, 0, -1))
-            veh_keys = get_connected_vehicle(v_key)
+            dx, dz = v["dx"], v["dz"]
+            if dx == 0 and dz == 0:
+                if v["prog"] != 0:
+                    v["prog"] = 0
+                    await broadcast({"type": "veh_sync", "keys": list(get_connected_vehicle(v["wheel"])), "ox": 0, "oz": 0})
+                continue
+
+            veh_keys = get_connected_vehicle(v["wheel"])
             if not veh_keys:
+                vehicles.pop(pid, None)
                 continue
 
-            # Проверяем, свободен ли путь впереди всей машины
-            can_move = True
+            # Проверяем препятствие впереди
+            blocked = False
             for vk in veh_keys:
                 vx, vy, vz = map(int, vk.split(","))
                 if abs(vx + dx) > 48 or abs(vz + dz) > 48:
-                    can_move = False
+                    blocked = True
                     break
                 nk = f"{vx+dx},{vy},{vz+dz}"
                 if nk in blocks and nk not in veh_keys:
-                    can_move = False
+                    blocked = True
                     break
 
-            if can_move:
+            if blocked:
+                v["prog"] = 0
+                await broadcast({"type": "veh_sync", "keys": list(veh_keys), "ox": 0, "oz": 0})
+                continue
+
+            step_delta = 3.2 * dt # Скорость машины: 3.2 блока/сек плавно
+            v["prog"] += step_delta
+
+            if v["prog"] >= 1.0:
+                v["prog"] -= 1.0
                 moved_data = {vk: blocks.pop(vk) for vk in veh_keys}
+                new_keys = []
                 for vk, bcol in moved_data.items():
                     vx, vy, vz = map(int, vk.split(","))
-                    blocks[f"{vx+dx},{vy},{vz+dz}"] = bcol
-                    changes.append({"x": vx, "y": vy, "z": vz, "color": None})
-                    changes.append({"x": vx+dx, "y": vy, "z": vz+dz, "color": bcol})
-                active_vehicles.discard(v_key)
-                vx, vy, vz = map(int, v_key.split(","))
-                active_vehicles.add(f"{vx+dx},{vy},{vz+dz}")
-                # Подвозим игроков, стоящих на машине
-                await broadcast({"type": "shift", "dx": dx, "dz": dz, "keys": list(veh_keys)})
+                    nk = f"{vx+dx},{vy},{vz+dz}"
+                    blocks[nk] = bcol
+                    new_keys.append(nk)
+                wx, wy, wz = map(int, v["wheel"].split(","))
+                v["wheel"] = f"{wx+dx},{wy},{wz+dz}"
+                await broadcast({"type": "veh_step", "old": list(veh_keys), "new_blocks": {k: blocks[k] for k in new_keys}, "dx": dx, "dz": dz, "ox": dx * v["prog"], "oz": dz * v["prog"]})
             else:
-                active_vehicles.discard(v_key)
+                await broadcast({"type": "veh_sync", "keys": list(veh_keys), "ox": dx * v["prog"], "oz": dz * v["prog"]})
 
-        for ch in changes:
-            await broadcast({"type": "block", **ch})
+        # 2. Работа поршней (раз в 0.7 сек)
+        if piston_timer >= 0.7:
+            piston_timer = 0.0
+            changes = []
+            pistons = [(k, v) for k, v in list(blocks.items()) if v.startswith("#9C27B0")]
+            for k, val in pistons:
+                parts = val.split(":")
+                d_code = parts[1] if len(parts) > 1 else "N"
+                dx, dy, dz = DIRS.get(d_code, (0, 0, -1))
+                px, py, pz = map(int, k.split(","))
+                chain = []
+                for step in range(1, 7):
+                    nk = f"{px + dx*step},{py},{pz + dz*step}"
+                    if nk in blocks:
+                        if blocks[nk].startswith("#9C27B0"):
+                            chain = []
+                            break
+                        chain.append((px + dx*step, py, pz + dz*step, blocks[nk]))
+                    else:
+                        for bx, by, bz, bcol in reversed(chain):
+                            blocks.pop(f"{bx},{by},{bz}", None)
+                            blocks[f"{bx+dx},{by},{bz+dz}"] = bcol
+                            changes.append({"x": bx, "y": by, "z": bz, "color": None})
+                            changes.append({"x": bx+dx, "y": by, "z": bz+dz, "color": bcol})
+                        break
+            for ch in changes:
+                await broadcast({"type": "block", **ch})
 
 def process_request(connection, request):
     if request.headers.get("Upgrade", "").lower() != "websocket":
@@ -144,6 +160,10 @@ async def handler(ws):
                 }
                 await ws.send(json.dumps({"type": "init", "id": player_id, "blocks": blocks, "players": players}))
                 await broadcast({"type": "players", "players": players})
+            elif msg["type"] == "color" and player_id in players:
+                players[player_id]["c1"] = msg.get("c1", "#ff0055")
+                players[player_id]["c2"] = msg.get("c2", "#00ddff")
+                await broadcast({"type": "players", "players": players})
             elif msg["type"] == "move" and player_id in players:
                 players[player_id].update({"x": msg["x"], "y": msg["y"], "z": msg["z"]})
                 await broadcast({"type": "players", "players": players})
@@ -153,22 +173,33 @@ async def handler(ws):
                 key = f"{msg['x']},{msg['y']},{msg['z']}"
                 if msg["color"] is None:
                     blocks.pop(key, None)
-                    active_vehicles.discard(key)
                 else:
                     blocks[key] = msg["color"]
                 await broadcast({"type": "block", "x": msg["x"], "y": msg["y"], "z": msg["z"], "color": msg["color"]})
-            elif msg["type"] == "activate":
-                key = f"{msg['x']},{msg['y']},{msg['z']}"
-                if key in active_vehicles:
-                    active_vehicles.discard(key)
-                elif key in blocks and blocks[key].startswith("#FF9800"):
-                    active_vehicles.add(key)
+            elif msg["type"] == "drive_toggle" and player_id in players:
+                if player_id in vehicles:
+                    v = vehicles.pop(player_id)
+                    await broadcast({"type": "veh_sync", "keys": list(get_connected_vehicle(v["wheel"])), "ox": 0, "oz": 0})
+                    await ws.send(json.dumps({"type": "driving", "active": False}))
+                else:
+                    key = f"{msg['x']},{msg['y']},{msg['z']}"
+                    if key in blocks and blocks[key].startswith("#FF9800"):
+                        veh = get_connected_vehicle(key)
+                        if veh:
+                            vehicles[player_id] = {"wheel": key, "dx": 0, "dz": 0, "prog": 0.0}
+                            await ws.send(json.dumps({"type": "driving", "active": True}))
+                        else:
+                            await ws.send(json.dumps({"type": "chat", "nick": "Система", "text": "Приклей к Рулю хотя бы 1 блок Колёс через Слизь!"}))
+            elif msg["type"] == "drive_input" and player_id in vehicles:
+                vehicles[player_id]["dx"] = max(-1, min(1, int(msg.get("dx", 0))))
+                vehicles[player_id]["dz"] = max(-1, min(1, int(msg.get("dz", 0))))
             elif msg["type"] == "chat" and player_id in players:
                 text = msg.get("text", "").strip()[:140]
                 if text:
                     await broadcast({"type": "chat", "nick": players[player_id]["nick"], "text": text})
     finally:
         connected.remove(ws)
+        vehicles.pop(player_id, None)
         players.pop(player_id, None)
         await broadcast({"type": "players", "players": players})
 
