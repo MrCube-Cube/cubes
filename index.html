@@ -13,23 +13,26 @@
   #top-bar { position: fixed; top: 8px; left: 10px; display: none; flex-wrap: wrap; gap: 6px; align-items: center; z-index: 6; }
   #status { background: rgba(0,0,0,0.68); padding: 5px 8px; border-radius: 4px; font-size: 12px; }
   #btn-settings { background: #37474F; padding: 5px 10px; font-size: 13px; border: 1px solid #78909C; }
+  #hp-wrap { background: rgba(0,0,0,0.75); padding: 4px 8px; border-radius: 5px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; }
+  #hp-bar-bg { width: 90px; height: 10px; background: #424242; border-radius: 5px; overflow: hidden; }
+  #hp-bar-fill { width: 100%; height: 100%; background: #f44336; transition: width 0.2s; }
   #palette { position: fixed; top: 40px; left: 10px; display: none; flex-wrap: wrap; gap: 4px; max-width: 96vw; z-index: 5; }
   .block-slot { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.68); padding: 3px 7px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 11px; font-weight: bold; }
   .block-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
   .active-btn { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.05); }
   #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(255,255,255,0.9); pointer-events: none; display: none; text-shadow: 0 0 3px black; }
   #chat { position: fixed; bottom: 10px; left: 10px; width: 265px; background: rgba(0,0,0,0.65); padding: 7px; border-radius: 6px; display: none; z-index: 5; }
-  #messages { height: 75px; overflow-y: auto; font-size: 12px; margin-bottom: 4px; word-wrap: break-word; }
-
+  #messages { height: 70px; overflow-y: auto; font-size: 12px; margin-bottom: 4px; word-wrap: break-word; }
+</style>
+<style>
   .hud-widget { position: fixed; z-index: 7; transform-origin: center; }
   #dpad-wrap { right: 20px; bottom: 20px; display: none; grid-template-columns: repeat(3, 50px); gap: 6px; }
   .m-btn { background: rgba(255,255,255,0.28); height: 50px; width: 50px; font-size: 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; }
   #joy-wrap { right: 25px; bottom: 25px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); display: none; }
   #joy-stick { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.75); left: 37px; top: 37px; pointer-events: none; }
-  #act-wrap { left: 20px; bottom: 135px; display: none; gap: 8px; }
-  .act-btn { background: rgba(33,150,243,0.45); padding: 12px 14px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(255,255,255,0.5); }
+  #act-wrap { left: 20px; bottom: 130px; display: none; gap: 6px; flex-wrap: wrap; max-width: 240px; }
+  .act-btn { background: rgba(33,150,243,0.45); padding: 11px 12px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(255,255,255,0.5); }
   .edit-outline { outline: 2px dashed #FFEB3B; background: rgba(255,235,59,0.2) !important; }
-
   #settings-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 30; }
   .modal-card { background: #263238; padding: 18px; border-radius: 10px; width: 310px; max-width: 90vw; display: flex; flex-direction: column; gap: 10px; border: 1px solid #546E7A; }
   .row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
@@ -47,31 +50,34 @@
   <label><input type="checkbox" id="remember" checked> Запомнить меня</label>
   <button onclick="startGame()">ГУЛЯЙ ВАСЯ</button>
 </div>
-<div id="crosshair">+</div>
 
+<div id="crosshair">+</div>
 <div id="top-bar">
   <button id="btn-settings" onclick="toggleSettings()">⚙️ Настройки</button>
+  <div id="hp-wrap">❤️ <div id="hp-bar-bg"><div id="hp-bar-fill"></div></div> <span id="hp-text">100</span></div>
   <div id="status">Подключение...</div>
 </div>
-
 <div id="palette">
-  <div class="block-slot active-btn" onclick="pickColor(this, '#4CAF50')"><div class="block-swatch" style="background:#4CAF50"></div>1. Трава</div>
-  <div class="block-slot" onclick="pickColor(this, '#8D6E63')"><div class="block-swatch" style="background:#8D6E63"></div>2. Земля</div>
-  <div class="block-slot" onclick="pickColor(this, '#9E9E9E')"><div class="block-swatch" style="background:#9E9E9E"></div>3. Камень</div>
-  <div class="block-slot" onclick="pickColor(this, '#FFF8E1')"><div class="block-swatch" style="background:#FFF8E1"></div>4. Белый</div>
-  <div class="block-slot" onclick="pickColor(this, '#263238')"><div class="block-swatch" style="background:#263238"></div>5. Тёмный</div>
-  <div class="block-slot" onclick="pickColor(this, '#f44336')"><div class="block-swatch" style="background:#f44336"></div>6. Батут</div>
-  <div class="block-slot" onclick="pickColor(this, '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>7. Ускоритель</div>
-  <div class="block-slot" onclick="pickColor(this, '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>8. Конвейер</div>
-  <div class="block-slot" onclick="pickColor(this, '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Поршень</div>
-  <div class="block-slot" onclick="pickColor(this, '#76FF03')"><div class="block-swatch" style="background:#76FF03"></div>0. Слизь</div>
-  <div class="block-slot" onclick="pickColor(this, '#212121')"><div class="block-swatch" style="background:#212121"></div>-. Колёса</div>
-  <div class="block-slot" onclick="pickColor(this, '#FF9800')"><div class="block-swatch" style="background:#FF9800"></div>=. Руль (F)</div>
+  <div class="block-slot active-btn" onclick="pickItem(this, 'block', '#4CAF50')"><div class="block-swatch" style="background:#4CAF50"></div>1. Трава</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#8D6E63')"><div class="block-swatch" style="background:#8D6E63"></div>2. Земля</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#9E9E9E')"><div class="block-swatch" style="background:#9E9E9E"></div>3. Камень</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FFF8E1')"><div class="block-swatch" style="background:#FFF8E1"></div>4. Белый</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#263238')"><div class="block-swatch" style="background:#263238"></div>5. Тёмный</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#f44336')"><div class="block-swatch" style="background:#f44336"></div>6. Батут</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>7. Ускоритель</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>8. Конвейер</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Поршень</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#76FF03')"><div class="block-swatch" style="background:#76FF03"></div>0. Слизь</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#212121')"><div class="block-swatch" style="background:#212121"></div>-. Колёса</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FF9800')"><div class="block-swatch" style="background:#FF9800"></div>=. Руль (F)</div>
+  <div class="block-slot" style="border-color:#00E5FF;" onclick="pickItem(this, 'sword', '#00E5FF')">⚔️ Меч (X)</div>
+  <div class="block-slot" style="border-color:#FF5722;" onclick="pickItem(this, 'egg', 'blaze2')">🔥 Яйцо: Блейз 2.0</div>
+  <div class="block-slot" style="border-color:#B0BEC5;" onclick="pickItem(this, 'egg', 'wolf')">🐺 Яйцо: Волчак</div>
 </div>
 
 <div id="chat">
   <div id="messages"></div>
-  <input id="chat-in" placeholder="Enter — чат | F — сесть за Руль" style="width: 92%; padding: 6px;">
+  <input id="chat-in" placeholder="Enter — чат | ЛКМ по мобу — удар" style="width: 92%; padding: 6px;">
 </div>
 
 <div id="dpad-wrap" class="hud-widget">
@@ -82,44 +88,23 @@
   <div></div><button class="m-btn" ontouchstart="keys['KeyS']=true" ontouchend="keys['KeyS']=false">▼</button><div></div>
 </div>
 
-<div id="joy-wrap" class="hud-widget">
-  <div id="joy-stick"></div>
-</div>
+<div id="joy-wrap" class="hud-widget"><div id="joy-stick"></div></div>
 
 <div id="act-wrap" class="hud-widget">
+  <button class="act-btn" style="background:rgba(244,67,54,0.65)" ontouchstart="attackTarget()">⚔️ Удар</button>
   <button class="act-btn" ontouchstart="jump()">Прыг</button>
   <button class="act-btn" id="btn-sprint" style="background:rgba(255,152,0,0.45)" ontouchstart="toggleSprint()">Бег</button>
   <button class="act-btn" style="background:rgba(156,39,176,0.55)" ontouchstart="toggleDrive()">Руль</button>
 </div>
-
 <div id="settings-modal">
   <div class="modal-card">
     <h3 style="margin:0;">Настройки игры</h3>
-    <div class="row">
-      <span>Сенса: <b id="sens-val">7</b></span>
-      <input type="range" id="sens" min="1" max="20" step="0.5" value="7" style="width:150px;" oninput="updateSens(this.value)">
-    </div>
-    <div class="row">
-      <span>Управление (тел.):</span>
-      <select id="ctrl-mode" onchange="setCtrlMode(this.value)" style="padding:5px;">
-        <option value="joy">Джойстик</option>
-        <option value="dpad">Кнопки</option>
-      </select>
-    </div>
-    <div class="row">
-      <span>Размер кнопок: <b id="scale-val">1.0</b></span>
-      <input type="range" id="hud-scale" min="0.7" max="1.6" step="0.1" value="1.0" style="width:130px;" oninput="setHudScale(this.value)">
-    </div>
+    <div class="row"><span>Сенса: <b id="sens-val">7</b></span><input type="range" id="sens" min="1" max="20" step="0.5" value="7" style="width:150px;" oninput="updateSens(this.value)"></div>
+    <div class="row"><span>Управление (тел.):</span><select id="ctrl-mode" onchange="setCtrlMode(this.value)" style="padding:5px;"><option value="joy">Джойстик</option><option value="dpad">Кнопки</option></select></div>
+    <div class="row"><span>Размер кнопок: <b id="scale-val">1.0</b></span><input type="range" id="hud-scale" min="0.7" max="1.6" step="0.1" value="1.0" style="width:130px;" oninput="setHudScale(this.value)"></div>
     <button id="btn-edit-hud" style="background:#FF9800;" onclick="toggleEditHud()">✋ Передвинуть кнопки на экране</button>
     <hr style="width:100%; border-color:#455A64;">
-    <div class="row">
-      <span>Цвет куба:</span>
-      <div>
-        <input type="color" id="set-c1" style="padding:1px; width:40px; height:30px;">
-        <input type="color" id="set-c2" style="padding:1px; width:40px; height:30px;">
-        <button onclick="applyColor()" style="padding:5px 8px; font-size:12px;">ОК</button>
-      </div>
-    </div>
+    <div class="row"><span>Цвет куба:</span><div><input type="color" id="set-c1" style="padding:1px; width:40px; height:30px;"><input type="color" id="set-c2" style="padding:1px; width:40px; height:30px;"><button onclick="applyColor()" style="padding:5px 8px; font-size:12px;">ОК</button></div></div>
     <button onclick="toggleSettings()" style="background:#4CAF50;">Закрыть</button>
   </div>
 </div>
@@ -131,20 +116,17 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize); resize();
-let ws, myId = 'local', selColor = '#4CAF50', keys = {};
-let blocks = {}, players = {};
-let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
-let yaw = 0, pitch = 0.2, gameStarted = false;
+
+let ws, myId = 'local', itemMode = 'block', selVal = '#4CAF50', keys = {};
+let blocks = {}, players = {}, mobs = {}, fireballs = [];
+let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false, myHp = 100;
+let yaw = 0, pitch = 0.2, gameStarted = false, swingAnim = 0;
 let mouseSens = 0.007, mobileSprint = false, isDriving = false;
-let ctrlMode = 'joy', editHudMode = false;
-let joyVec = { x: 0, z: 0 };
-let vehOffsets = {};
+let ctrlMode = 'joy', editHudMode = false, joyVec = { x: 0, z: 0 }, vehOffsets = {};
 
 for (let x = -12; x <= 12; x++) {
   for (let z = -12; z <= 12; z++) {
-    blocks[`${x},0,${z}`] = '#4CAF50';
-    blocks[`${x},-1,${z}`] = '#8D6E63';
-    blocks[`${x},-2,${z}`] = '#8D6E63';
+    blocks[`${x},0,${z}`] = '#4CAF50'; blocks[`${x},-1,${z}`] = '#8D6E63'; blocks[`${x},-2,${z}`] = '#8D6E63';
     for (let y = -3; y >= -6; y--) blocks[`${x},${y},${z}`] = '#9E9E9E';
   }
 }
@@ -155,33 +137,24 @@ window.onload = () => {
     document.getElementById('c1').value = localStorage.getItem('cube_c1') || '#ff0055';
     document.getElementById('c2').value = localStorage.getItem('cube_c2') || '#00ddff';
   }
-  const s = localStorage.getItem('cube_sens') || '7';
-  document.getElementById('sens').value = s; updateSens(s);
-  const cm = localStorage.getItem('cube_ctrl') || 'joy';
-  document.getElementById('ctrl-mode').value = cm; ctrlMode = cm;
-  const sc = localStorage.getItem('cube_scale') || '1.0';
-  document.getElementById('hud-scale').value = sc; setHudScale(sc);
+  const s = localStorage.getItem('cube_sens') || '7'; document.getElementById('sens').value = s; updateSens(s);
+  const cm = localStorage.getItem('cube_ctrl') || 'joy'; document.getElementById('ctrl-mode').value = cm; ctrlMode = cm;
+  const sc = localStorage.getItem('cube_scale') || '1.0'; document.getElementById('hud-scale').value = sc; setHudScale(sc);
 };
-
-function updateSens(val) {
-  document.getElementById('sens-val').innerText = val;
-  mouseSens = Number(val) * 0.001;
-  localStorage.setItem('cube_sens', val);
+function updateHp(hp) {
+  myHp = Math.max(0, Math.min(100, hp));
+  document.getElementById('hp-bar-fill').style.width = myHp + '%';
+  document.getElementById('hp-text').innerText = myHp;
+  if (myHp <= 0) {
+    pos = { x: 0, y: 2.5, z: 0 }; velY = 0; myHp = 100;
+    updateHp(100);
+    addMsg('Система', '💀 Ты погиб и возродился на спавне!');
+  }
 }
 
-function setCtrlMode(mode) {
-  ctrlMode = mode;
-  localStorage.setItem('cube_ctrl', mode);
-  if (!gameStarted) return;
-  document.getElementById('joy-wrap').style.display = (mode === 'joy') ? 'block' : 'none';
-  document.getElementById('dpad-wrap').style.display = (mode === 'dpad') ? 'grid' : 'none';
-}
-
-function setHudScale(val) {
-  document.getElementById('scale-val').innerText = val;
-  localStorage.setItem('cube_scale', val);
-  document.querySelectorAll('.hud-widget').forEach(el => el.style.transform = `scale(${val})`);
-}
+function updateSens(val) { document.getElementById('sens-val').innerText = val; mouseSens = Number(val) * 0.001; localStorage.setItem('cube_sens', val); }
+function setCtrlMode(mode) { ctrlMode = mode; localStorage.setItem('cube_ctrl', mode); if (!gameStarted) return; document.getElementById('joy-wrap').style.display = (mode === 'joy') ? 'block' : 'none'; document.getElementById('dpad-wrap').style.display = (mode === 'dpad') ? 'grid' : 'none'; }
+function setHudScale(val) { document.getElementById('scale-val').innerText = val; localStorage.setItem('cube_scale', val); document.querySelectorAll('.hud-widget').forEach(el => el.style.transform = `scale(${val})`); }
 
 function toggleSettings() {
   const m = document.getElementById('settings-modal');
@@ -190,18 +163,13 @@ function toggleSettings() {
   if (open) {
     if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     const me = players[myId];
-    if (me) {
-      document.getElementById('set-c1').value = me.c1;
-      document.getElementById('set-c2').value = me.c2;
-    }
+    if (me) { document.getElementById('set-c1').value = me.c1; document.getElementById('set-c2').value = me.c2; }
   }
 }
 
 function applyColor() {
-  const c1 = document.getElementById('set-c1').value;
-  const c2 = document.getElementById('set-c2').value;
-  localStorage.setItem('cube_c1', c1);
-  localStorage.setItem('cube_c2', c2);
+  const c1 = document.getElementById('set-c1').value, c2 = document.getElementById('set-c2').value;
+  localStorage.setItem('cube_c1', c1); localStorage.setItem('cube_c2', c2);
   if (players[myId]) { players[myId].c1 = c1; players[myId].c2 = c2; }
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'color', c1, c2 }));
   addMsg('Система', 'Цвет куба обновлён!');
@@ -209,28 +177,15 @@ function applyColor() {
 
 function toggleEditHud() {
   editHudMode = !editHudMode;
-  const btn = document.getElementById('btn-edit-hud');
-  btn.innerText = editHudMode ? '✅ Готово (сохранить позиции)' : '✋ Передвинуть кнопки на экране';
-  document.querySelectorAll('.hud-widget').forEach(el => {
-    if (editHudMode) el.classList.add('edit-outline'); else el.classList.remove('edit-outline');
-  });
+  document.getElementById('btn-edit-hud').innerText = editHudMode ? '✅ Готово (сохранить)' : '✋ Передвинуть кнопки на экране';
+  document.querySelectorAll('.hud-widget').forEach(el => editHudMode ? el.classList.add('edit-outline') : el.classList.remove('edit-outline'));
   if (editHudMode) document.getElementById('settings-modal').style.display = 'none';
 }
 
 document.querySelectorAll('.hud-widget').forEach(el => {
   let dragW = false, offX = 0, offY = 0;
-  const startDrag = (cx, cy) => {
-    if (!editHudMode) return;
-    dragW = true;
-    const rect = el.getBoundingClientRect();
-    offX = cx - rect.left; offY = cy - rect.top;
-  };
-  const moveDrag = (cx, cy) => {
-    if (!dragW) return;
-    el.style.left = (cx - offX) + 'px';
-    el.style.top = (cy - offY) + 'px';
-    el.style.right = 'auto'; el.style.bottom = 'auto';
-  };
+  const startDrag = (cx, cy) => { if (!editHudMode) return; dragW = true; const r = el.getBoundingClientRect(); offX = cx - r.left; offY = cy - r.top; };
+  const moveDrag = (cx, cy) => { if (!dragW) return; el.style.left = (cx - offX) + 'px'; el.style.top = (cy - offY) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
   el.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
   window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
   window.addEventListener('mouseup', () => dragW = false);
@@ -238,48 +193,26 @@ document.querySelectorAll('.hud-widget').forEach(el => {
   el.addEventListener('touchmove', e => { if (dragW) { e.stopPropagation(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } });
   el.addEventListener('touchend', () => dragW = false);
 });
-const joyWrap = document.getElementById('joy-wrap');
-const joyStick = document.getElementById('joy-stick');
+const joyWrap = document.getElementById('joy-wrap'), joyStick = document.getElementById('joy-stick');
 let joyTouchId = null;
-
-joyWrap.addEventListener('touchstart', e => {
-  if (editHudMode || joyTouchId !== null) return;
-  e.stopPropagation();
-  joyTouchId = e.changedTouches[0].identifier;
-});
+joyWrap.addEventListener('touchstart', e => { if (editHudMode || joyTouchId !== null) return; e.stopPropagation(); joyTouchId = e.changedTouches[0].identifier; });
 joyWrap.addEventListener('touchmove', e => {
   if (editHudMode) return;
   for (let t of e.changedTouches) {
     if (t.identifier === joyTouchId) {
       e.stopPropagation();
-      const rect = joyWrap.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      let dx = t.clientX - cx, dz = t.clientY - cy;
-      const dist = Math.hypot(dx, dz), maxR = 40;
-      if (dist > maxR) { dx = (dx / dist) * maxR; dz = (dz / dist) * maxR; }
-      joyStick.style.left = (37 + dx) + 'px';
-      joyStick.style.top = (37 + dz) + 'px';
-      joyVec.x = dx / maxR;
-      joyVec.z = dz / maxR;
+      const r = joyWrap.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+      let dx = t.clientX - cx, dz = t.clientY - cy, dist = Math.hypot(dx, dz), maxR = 40;
+      if (dist > maxR) { dx = (dx/dist)*maxR; dz = (dz/dist)*maxR; }
+      joyStick.style.left = (37 + dx) + 'px'; joyStick.style.top = (37 + dz) + 'px';
+      joyVec.x = dx / maxR; joyVec.z = dz / maxR;
     }
   }
 });
-const resetJoy = e => {
-  for (let t of e.changedTouches) {
-    if (t.identifier === joyTouchId) {
-      joyTouchId = null;
-      joyStick.style.left = '37px'; joyStick.style.top = '37px';
-      joyVec = { x: 0, z: 0 };
-    }
-  }
-};
-joyWrap.addEventListener('touchend', resetJoy);
-joyWrap.addEventListener('touchcancel', resetJoy);
+const resetJoy = e => { for (let t of e.changedTouches) if (t.identifier === joyTouchId) { joyTouchId = null; joyStick.style.left = '37px'; joyStick.style.top = '37px'; joyVec = { x: 0, z: 0 }; } };
+joyWrap.addEventListener('touchend', resetJoy); joyWrap.addEventListener('touchcancel', resetJoy);
 
-function toggleSprint() {
-  mobileSprint = !mobileSprint;
-  document.getElementById('btn-sprint').style.background = mobileSprint ? '#FF9800' : 'rgba(255,152,0,0.45)';
-}
+function toggleSprint() { mobileSprint = !mobileSprint; document.getElementById('btn-sprint').style.background = mobileSprint ? '#FF9800' : 'rgba(255,152,0,0.45)'; }
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 let isDown = false, downBtn = 0, downX = 0, downY = 0, movedMouse = false;
@@ -288,7 +221,7 @@ canvas.addEventListener('mousedown', e => {
   if (!gameStarted || editHudMode) return;
   if (document.activeElement === document.getElementById('chat-in')) document.getElementById('chat-in').blur();
   if (document.pointerLockElement === canvas) {
-    if (e.button === 0) placeBlock();
+    if (e.button === 0) primaryAction();
     if (e.button === 2) removeBlock();
     return;
   }
@@ -311,12 +244,11 @@ window.addEventListener('mousemove', e => {
 window.addEventListener('mouseup', e => {
   if (!gameStarted || editHudMode) return;
   if (isDown && document.pointerLockElement !== canvas && !movedMouse) {
-    if (downBtn === 0) placeBlock();
+    if (downBtn === 0) primaryAction();
     if (downBtn === 2) removeBlock();
   }
   isDown = false;
 });
-
 let touchId = null, tStartX = 0, tStartY = 0, tLastX = 0, tLastY = 0, tMoved = false, holdTimer = null;
 canvas.addEventListener('touchstart', e => {
   if (!gameStarted || editHudMode || touchId !== null) return;
@@ -335,36 +267,26 @@ canvas.addEventListener('touchmove', e => {
   }
 });
 canvas.addEventListener('touchend', e => {
-  for (let t of e.changedTouches) {
-    if (t.identifier === touchId) { clearTimeout(holdTimer); if (!tMoved) placeBlock(); touchId = null; }
-  }
+  for (let t of e.changedTouches) if (t.identifier === touchId) { clearTimeout(holdTimer); if (!tMoved) primaryAction(); touchId = null; }
 });
 
-function pickColor(el, color) {
-  selColor = color;
+function pickItem(el, mode, val) {
+  itemMode = mode; selVal = val;
   document.querySelectorAll('.block-slot').forEach(b => b.classList.remove('active-btn'));
   el.classList.add('active-btn');
 }
 
 function addMsg(nick, text) {
   const box = document.getElementById('messages');
-  if (text.startsWith('/me ')) {
-    box.innerHTML += `<div style="color:#ffd54f"><i>* ${nick} ${text.slice(4)}</i></div>`;
-  } else {
-    box.innerHTML += `<div><b>${nick}:</b> ${text}</div>`;
-  }
+  if (text.startsWith('/me ')) box.innerHTML += `<div style="color:#ffd54f"><i>* ${nick} ${text.slice(4)}</i></div>`;
+  else box.innerHTML += `<div><b>${nick}:</b> ${text}</div>`;
   box.scrollTop = box.scrollHeight;
 }
 
 function startGame() {
   const nick = document.getElementById('nick').value || 'Куб';
-  const c1 = document.getElementById('c1').value;
-  const c2 = document.getElementById('c2').value;
-  if (document.getElementById('remember').checked) {
-    localStorage.setItem('cube_nick', nick);
-    localStorage.setItem('cube_c1', c1);
-    localStorage.setItem('cube_c2', c2);
-  }
+  const c1 = document.getElementById('c1').value, c2 = document.getElementById('c2').value;
+  if (document.getElementById('remember').checked) { localStorage.setItem('cube_nick', nick); localStorage.setItem('cube_c1', c1); localStorage.setItem('cube_c2', c2); }
   gameStarted = true;
   players['local'] = { nick, c1, c2, x: 0, y: 1.5, z: 0 };
   document.getElementById('login').style.display = 'none';
@@ -377,89 +299,99 @@ function startGame() {
 
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
-  ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | F по Рулю — водить машину';
-    document.getElementById('status').style.color = '#4CAF50';
-    ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
-  };
-  ws.onerror = () => {
-    document.getElementById('status').innerText = 'Офлайн (Перезагрузи страницу)';
-    document.getElementById('status').style.color = '#ff5252';
-  };
+  ws.onopen = () => { document.getElementById('status').innerText = 'Онлайн'; document.getElementById('status').style.color = '#4CAF50'; ws.send(JSON.stringify({ type: 'join', nick, c1, c2 })); };
+  ws.onerror = () => { document.getElementById('status').innerText = 'Офлайн'; document.getElementById('status').style.color = '#ff5252'; };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'init') {
-      delete players['local'];
-      myId = msg.id; blocks = msg.blocks; players = msg.players;
-    } else if (msg.type === 'players') {
-      players = msg.players;
+    if (msg.type === 'init') { delete players['local']; myId = msg.id; blocks = msg.blocks; players = msg.players; mobs = msg.mobs || {}; }
+    else if (msg.type === 'players') players = msg.players;
+    else if (msg.type === 'mobs') { mobs = msg.mobs || {}; fireballs = msg.fireballs || []; }
+    else if (msg.type === 'hurt' && msg.target === myId) {
+      updateHp(myHp - msg.dmg);
+      const ang = Math.atan2(pos.z - msg.from_z, pos.x - msg.from_x);
+      if (!checkCollision(pos.x + Math.cos(ang)*0.6, pos.y, pos.z + Math.sin(ang)*0.6)) { pos.x += Math.cos(ang)*0.6; pos.z += Math.sin(ang)*0.6; }
+      velY = 3.5;
     } else if (msg.type === 'block') {
       const k = `${msg.x},${msg.y},${msg.z}`;
       if (msg.color) blocks[k] = msg.color; else delete blocks[k];
       delete vehOffsets[k];
     } else if (msg.type === 'driving') {
       isDriving = msg.active;
-      document.getElementById('status').innerText = isDriving ? '🚗 ЗА РУЛЁМ (WASD / Джойстик — ехать, F — выйти)' : 'Онлайн | F по Рулю — водить машину';
+      document.getElementById('status').innerText = isDriving ? '🚗 ЗА РУЛЁМ' : 'Онлайн';
       document.getElementById('status').style.color = isDriving ? '#FF9800' : '#4CAF50';
     } else if (msg.type === 'veh_sync') {
       const under = `${Math.round(pos.x)},${Math.round(pos.y - 0.7)},${Math.round(pos.z)}`;
       const prevOff = vehOffsets[under] || { ox: 0, oz: 0 };
-      if (msg.keys.includes(under)) {
-        pos.x += (msg.ox - prevOff.ox);
-        pos.z += (msg.oz - prevOff.oz);
-      }
+      if (msg.keys.includes(under)) { pos.x += (msg.ox - prevOff.ox); pos.z += (msg.oz - prevOff.oz); }
       for (let k of msg.keys) vehOffsets[k] = { ox: msg.ox, oz: msg.oz };
     } else if (msg.type === 'veh_step') {
       const under = `${Math.round(pos.x)},${Math.round(pos.y - 0.7)},${Math.round(pos.z)}`;
       const prevOff = vehOffsets[under] || { ox: 0, oz: 0 };
-      if (msg.old.includes(under)) {
-        pos.x += (msg.dx + msg.ox - prevOff.ox);
-        pos.z += (msg.dz + msg.oz - prevOff.oz);
-      }
+      if (msg.old.includes(under)) { pos.x += (msg.dx + msg.ox - prevOff.ox); pos.z += (msg.dz + msg.oz - prevOff.oz); }
       for (let k of msg.old) { delete blocks[k]; delete vehOffsets[k]; }
-      for (let k in msg.new_blocks) {
-        blocks[k] = msg.new_blocks[k];
-        vehOffsets[k] = { ox: msg.ox, oz: msg.oz };
-      }
-    } else if (msg.type === 'chat') {
-      addMsg(msg.nick, msg.text);
-    }
+      for (let k in msg.new_blocks) { blocks[k] = msg.new_blocks[k]; vehOffsets[k] = { ox: msg.ox, oz: msg.oz }; }
+    } else if (msg.type === 'chat') addMsg(msg.nick, msg.text);
   };
 }
 function getLookBlock(placeMode) {
   const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
-  const dirX = -Math.sin(yaw) * Math.cos(pitch);
-  const dirY = -Math.sin(pitch);
-  const dirZ = -Math.cos(yaw) * Math.cos(pitch);
-
+  const dirX = -Math.sin(yaw) * Math.cos(pitch), dirY = -Math.sin(pitch), dirZ = -Math.cos(yaw) * Math.cos(pitch);
   let prev = null;
   for (let d = 0.25; d <= 6.0; d += 0.03) {
-    const bx = Math.round(eyeX + dirX * d);
-    const by = Math.round(eyeY + dirY * d);
-    const bz = Math.round(eyeZ + dirZ * d);
-    const key = `${bx},${by},${bz}`;
-    if (blocks[key]) return placeMode ? prev : { bx, by, bz };
+    const bx = Math.round(eyeX + dirX * d), by = Math.round(eyeY + dirY * d), bz = Math.round(eyeZ + dirZ * d);
+    if (blocks[`${bx},${by},${bz}`]) return placeMode ? prev : { bx, by, bz };
     prev = { bx, by, bz };
   }
-  if (placeMode) {
-    return { bx: Math.round(eyeX + dirX * 2.5), by: Math.round(eyeY + dirY * 2.5), bz: Math.round(eyeZ + dirZ * 2.5) };
+  if (placeMode) return { bx: Math.round(eyeX + dirX * 2.5), by: Math.round(eyeY + dirY * 2.5), bz: Math.round(eyeZ + dirZ * 2.5) };
+  return null;
+}
+
+function getAimedEntity() {
+  const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
+  const dirX = -Math.sin(yaw) * Math.cos(pitch), dirY = -Math.sin(pitch), dirZ = -Math.cos(yaw) * Math.cos(pitch);
+  for (let d = 0.5; d <= 3.8; d += 0.15) {
+    const px = eyeX + dirX * d, py = eyeY + dirY * d, pz = eyeZ + dirZ * d;
+    for (let mid in mobs) {
+      const m = mobs[mid];
+      if (Math.hypot(m.x - px, m.z - pz) < 0.85 && Math.abs(m.y - py) < 1.1) return mid;
+    }
+    for (let pid in players) {
+      if (pid === myId) continue;
+      const p = players[pid];
+      if (Math.hypot(p.x - px, p.z - pz) < 0.75 && Math.abs(p.y - py) < 1.0) return pid;
+    }
   }
   return null;
 }
 
-function getFacingDir() {
-  const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
-  if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? 'E' : 'W';
-  return dz > 0 ? 'S' : 'N';
+function attackTarget() {
+  swingAnim = 1.0;
+  const tid = getAimedEntity();
+  if (tid && ws && ws.readyState === 1) {
+    const dmg = (itemMode === 'sword') ? 22 : 10;
+    ws.send(JSON.stringify({ type: 'hit', target: tid, dmg }));
+    return true;
+  }
+  return false;
 }
 
-function placeBlock() {
+function primaryAction() {
+  if (itemMode === 'sword' || getAimedEntity()) {
+    attackTarget();
+    return;
+  }
   const target = getLookBlock(true);
   if (!target) return;
   const { bx, by, bz } = target;
+  if (itemMode === 'egg') {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'spawn_mob', mob: selVal, x: bx, y: by, z: bz }));
+    return;
+  }
   if (Math.abs(bx - pos.x) < 0.7 && Math.abs(bz - pos.z) < 0.7 && (by - pos.y) > -0.8 && (by - pos.y) < 0.9) return;
-  let blockVal = selColor;
-  if (selColor === '#FFEB3B' || selColor === '#9C27B0' || selColor === '#FF9800') blockVal = selColor + ':' + getFacingDir();
+  let blockVal = selVal;
+  const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
+  const fDir = (Math.abs(dx) > Math.abs(dz)) ? (dx > 0 ? 'E' : 'W') : (dz > 0 ? 'S' : 'N');
+  if (selVal === '#FFEB3B' || selVal === '#9C27B0' || selVal === '#FF9800') blockVal = selVal + ':' + fDir;
   blocks[`${bx},${by},${bz}`] = blockVal;
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: blockVal }));
 }
@@ -467,24 +399,17 @@ function placeBlock() {
 function removeBlock() {
   const target = getLookBlock(false);
   if (!target) return;
-  const { bx, by, bz } = target;
-  delete blocks[`${bx},${by},${bz}`];
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: null }));
+  delete blocks[`${target.bx},${target.by},${target.bz}`];
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: target.bx, y: target.by, z: target.bz, color: null }));
 }
 
 function toggleDrive() {
-  if (isDriving) {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: 0, y: 0, z: 0 }));
-    return;
-  }
+  if (isDriving) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: 0, y: 0, z: 0 })); return; }
   const target = getLookBlock(false);
-  if (!target) return;
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: target.bx, y: target.by, z: target.bz }));
+  if (target && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: target.bx, y: target.by, z: target.bz }));
 }
-
 function sendChat() {
-  const inp = document.getElementById('chat-in');
-  const txt = inp.value.trim();
+  const inp = document.getElementById('chat-in'), txt = inp.value.trim();
   inp.value = ''; inp.blur();
   if (!txt) return;
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'chat', text: txt }));
@@ -493,7 +418,7 @@ function sendChat() {
 
 function jump() { if (onGround) { velY = 7.4; onGround = false; } }
 
-const slotKeys = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
+const slotKeys = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','KeyX','KeyC','KeyV'];
 window.addEventListener('keydown', e => {
   if (!gameStarted) return;
   const chatIn = document.getElementById('chat-in');
@@ -508,38 +433,27 @@ window.addEventListener('keydown', e => {
     chatIn.focus(); return;
   }
   const sIdx = slotKeys.indexOf(e.code);
-  if (sIdx !== -1) {
-    const slots = document.querySelectorAll('.block-slot');
-    if (slots[sIdx]) slots[sIdx].click();
-  }
+  if (sIdx !== -1) { const slots = document.querySelectorAll('.block-slot'); if (slots[sIdx]) slots[sIdx].click(); }
   keys[e.code] = true;
   if (e.code === 'Space') jump();
   if (e.code === 'KeyF') toggleDrive();
-  if (e.code === 'KeyE') placeBlock();
+  if (e.code === 'KeyE') primaryAction();
   if (e.code === 'KeyQ') removeBlock();
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 
 function checkCollision(nx, ny, nz) {
   const r = 0.26, hBot = 0.48, hTop = 0.55;
-  const minX = Math.round(nx - r), maxX = Math.round(nx + r);
-  const minY = Math.round(ny - hBot), maxY = Math.round(ny + hTop);
-  const minZ = Math.round(nz - r), maxZ = Math.round(nz + r);
-  for (let x = minX; x <= maxX; x++) {
-    for (let y = minY; y <= maxY; y++) {
-      for (let z = minZ; z <= maxZ; z++) {
+  for (let x = Math.round(nx - r); x <= Math.round(nx + r); x++)
+    for (let y = Math.round(ny - hBot); y <= Math.round(ny + hTop); y++)
+      for (let z = Math.round(nz - r); z <= Math.round(nz + r); z++)
         if (blocks[`${x},${y},${z}`]) return true;
-      }
-    }
-  }
   return false;
 }
 
 function shade(hex, percent) {
   let num = parseInt(hex.replace('#',''), 16), amt = Math.round(2.55 * percent),
-      R = Math.min(255, Math.max(0, (num >> 16) + amt)),
-      G = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt)),
-      B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+      R = Math.min(255, Math.max(0, (num >> 16) + amt)), G = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt)), B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
   return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
 }
 
@@ -555,8 +469,7 @@ function project3D(x, y, z, camX, camY, camZ) {
 }
 
 function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, highlight) {
-  const parts = rawColor.split(':');
-  const color = parts[0], dir = parts[1] || '';
+  const parts = rawColor.split(':'), color = parts[0], dir = parts[1] || '';
   const hx = sizeX / 2, hy = sizeY / 2, hz = sizeZ / 2;
   const v = new Array(
     project3D(x-hx, y-hy, z-hz, camX, camY, camZ), project3D(x+hx, y-hy, z-hz, camX, camY, camZ),
@@ -565,24 +478,20 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, hi
     project3D(x+hx, y+hy, z+hz, camX, camY, camZ), project3D(x-hx, y+hy, z+hz, camX, camY, camZ)
   );
   if (v.some(p => !p)) return null;
-
   const faces = new Array(
     { idx: new Array(3, 2, 6, 7), col: color }, { idx: new Array(0, 4, 5, 1), col: shade(color, -35) },
     { idx: new Array(4, 7, 6, 5), col: shade(color, -15) }, { idx: new Array(0, 1, 2, 3), col: shade(color, -15) },
     { idx: new Array(0, 3, 7, 4), col: shade(color, -25) }, { idx: new Array(1, 5, 6, 2), col: shade(color, -25) }
   );
-
   for (let f of faces) {
     const p0 = v[f.idx[0]], p1 = v[f.idx[1]], p2 = v[f.idx[2]], p3 = v[f.idx[3]];
-    const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-    if (cross > 0) {
+    if ((p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x) > 0) {
       ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
       ctx.fillStyle = f.col; ctx.fill();
       ctx.strokeStyle = highlight ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.22)';
       ctx.lineWidth = highlight ? 2 : 1; ctx.stroke();
     }
   }
-
   if (dir) {
     let ax = 0, az = 0;
     if (dir === 'N') az = -0.32; if (dir === 'S') az = 0.32; if (dir === 'E') ax = 0.32; if (dir === 'W') ax = -0.32;
@@ -596,6 +505,20 @@ function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, hi
   }
   return project3D(x, y + hy + 0.3, z, camX, camY, camZ);
 }
+function drawHpBar(screenPos, name, hp, maxHp) {
+  if (!screenPos) return;
+  ctx.font = 'bold 12px sans-serif';
+  const w = Math.max
+(60, ctx.measureText(name).width + 12);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.fillRect(screenPos.x - w/2, screenPos.y - 26, w, 24);
+  ctx.fillStyle = 'white'; ctx.textAlign = 'center';
+  ctx.fillText(name, screenPos.x, screenPos.y - 13);
+  ctx.fillStyle = '#424242';
+  ctx.fillRect(screenPos.x - w/2 + 4, screenPos.y - 9, w - 8, 5);
+  ctx.fillStyle = '#f44336';
+  ctx.fillRect(screenPos.x - w/2 + 4, screenPos.y - 9, (w - 8) * Math.max(0, hp / maxHp), 5);
+}
 
 let lastTime = performance.now(), lastNetSend = 0, lastDriveInput = '';
 
@@ -603,6 +526,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+  swingAnim = Math.max(0, swingAnim - dt * 5);
 
   ctx.fillStyle = '#87CEEB';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -612,23 +536,17 @@ function loop(now) {
 
   if (isDriving) {
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
-    let wx = -sin * inFwd + cos * inSide;
-    let wz = -cos * inFwd - sin * inSide;
-    let dx = Math.abs(wx) > 0.35 ? Math.sign(wx) : 0;
-    let dz = Math.abs(wz) > 0.35 ? Math.sign(wz) : 0;
+    let wx = -sin * inFwd + cos * inSide, wz = -cos * inFwd - sin * inSide;
+    let dx = Math.abs(wx) > 0.35 ? Math.sign(wx) : 0, dz = Math.abs(wz) > 0.35 ? Math.sign(wz) : 0;
     const inpStr = `${dx},${dz}`;
-    if (inpStr !== lastDriveInput && ws && ws.readyState === 1) {
-      lastDriveInput = inpStr;
-      ws.send(JSON.stringify({ type: 'drive_input', dx, dz }));
-    }
+    if (inpStr !== lastDriveInput && ws && ws.readyState === 1) { lastDriveInput = inpStr; ws.send(JSON.stringify({ type: 'drive_input', dx, dz })); }
   } else {
     let isSprint = keys['ShiftLeft'] || keys['ShiftRight'] || mobileSprint;
     let speed = (isSprint ? 5.6 : 3.2) * dt;
     const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 0.6)},${Math.round(pos.z)}`;
     const rawBlock = blocks[underKey];
     if (rawBlock) {
-      const bParts = rawBlock.split(':');
-      const bCol = bParts[0].toLowerCase(), bDir = bParts[1] || 'N';
+      const bParts = rawBlock.split(':'), bCol = bParts[0].toLowerCase(), bDir = bParts[1] || 'N';
       if (bCol === '#2196f3') speed *= 2.0;
       if (bCol === '#f44336') { velY = 10.5; onGround = false; }
       if (bCol === '#ffeb3b') {
@@ -639,30 +557,19 @@ function loop(now) {
         if (bDir === 'W' && !checkCollision(pos.x - cSpd, pos.y, pos.z)) pos.x -= cSpd;
       }
     }
-
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
-    let moveX = (-sin * inFwd + cos * inSide) * speed;
-    let moveZ = (-cos * inFwd - sin * inSide) * speed;
-
+    let moveX = (-sin * inFwd + cos * inSide) * speed, moveZ = (-cos * inFwd - sin * inSide) * speed;
     if (!checkCollision(pos.x + moveX, pos.y, pos.z)) pos.x += moveX;
     if (!checkCollision(pos.x, pos.y, pos.z + moveZ)) pos.z += moveZ;
   }
 
   velY -= 18.0 * dt;
   const dy = velY * dt;
-  if (!checkCollision(pos.x, pos.y + dy, pos.z)) {
-    pos.y += dy; onGround = false;
-  } else {
-    if (velY < 0) onGround = true;
-    velY = 0;
-  }
+  if (!checkCollision(pos.x, pos.y + dy, pos.z)) { pos.y += dy; onGround = false; }
+  else { if (velY < 0) onGround = true; velY = 0; }
 
   if (pos.y < -15) { pos = { x: 0, y: 2, z: 0 }; velY = 0; }
-
-  if (ws && ws.readyState === 1 && now - lastNetSend > 50) {
-    lastNetSend = now;
-    ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z }));
-  }
+  if (ws && ws.readyState === 1 && now - lastNetSend > 50) { lastNetSend = now; ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z })); }
 
   const camX = pos.x, camY = pos.y + 0.4, camZ = pos.z;
   const aimed = getLookBlock(false);
@@ -680,27 +587,55 @@ function loop(now) {
   for (let id in players) {
     if (id === myId) continue;
     const p = players[id];
-    const dist = (p.x - camX)**2 + (p.y - camY)**2 + (p.z - camZ)**2;
-    renderList.push({ type: 'player', x: p.x, y: p.y, z: p.z, p, dist });
+    renderList.push({ type: 'player', x: p.x, y: p.y, z: p.z, p, dist: (p.x - camX)**2 + (p.y - camY)**2 + (p.z - camZ)**2 });
+  }
+  for (let mid in mobs) {
+    const m = mobs[mid];
+    renderList.push({ type: 'mob', x: m.x, y: m.y, z: m.z, m, dist: (m.x - camX)**2 + (m.y - camY)**2 + (m.z - camZ)**2 });
   }
   renderList.sort((a, b) => b.dist - a.dist);
 
   for (let item of renderList) {
     if (item.type === 'block') {
       draw3DCube(item.x, item.y, item.z, 1, 1, 1, item.color, camX, camY, camZ, item.key === aimedKey);
-    } else {
+    } else if (item.type === 'player') {
       const p = item.p;
       draw3DCube(item.x, item.y - 0.25, item.z, 0.8, 0.5, 0.8, p.c2, camX, camY, camZ, false);
       const topPos = draw3DCube(item.x, item.y + 0.25, item.z, 0.8, 0.5, 0.8, p.c1, camX, camY, camZ, false);
-      if (topPos) {
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        const w = ctx.measureText(p.nick).width + 10;
-        ctx.fillRect(topPos.x - w/2, topPos.y - 20, w, 20);
-        ctx.fillStyle = 'white'; ctx.textAlign = 'center';
-        ctx.fillText(p.nick, topPos.x, topPos.y - 5);
+      drawHpBar(topPos, p.nick, p.hp || 100, 100);
+    } else if (item.type === 'mob') {
+      const m = item.m;
+      if (m.type === 'blaze2') {
+        const bob = Math.sin(now * 0.005) * 0.15;
+        draw3DCube(m.x, m.y + bob, m.z, 0.45, 1.1, 0.45, '#FF6F00', camX, camY, camZ, false);
+        const headPos = draw3DCube(m.x, m.y + 0.65 + bob, m.z, 0.65, 0.4, 0.65, '#FFD54F', camX, camY, camZ, false);
+        for (let i = 0; i < 4; i++) {
+          const ang = now * 0.003 + (i * Math.PI / 2);
+          const sx = m.x + Math.cos(ang) * 0.95;
+          const sz = m.z + Math.sin(ang) * 0.95;
+          draw3DCube(sx, m.y + bob, sz, 0.42, 0.85, 0.15, '#FF3D00', camX, camY, camZ, true);
+        }
+        drawHpBar(headPos, '🔥 Блейз 2.0', m.hp, m.max_hp);
+      } else {
+        draw3DCube(m.x, m.y - 0.15, m.z, 0.55, 0.45, 0.85, '#37474F', camX, camY, camZ, false);
+        const headPos = draw3DCube(m.x, m.y + 0.25, m.z, 0.45, 0.4, 0.45, '#263238', camX, camY, camZ, false);
+        drawHpBar(headPos, '🐺 Волчак', m.hp, m.max_hp);
       }
     }
+  }
+
+  for (let fb of fireballs) {
+    draw3DCube(fb.x, fb.y, fb.z, 0.35, 0.35, 0.35, '#FF5722', camX, camY, camZ, true);
+  }
+
+  if (itemMode === 'sword') {
+    ctx.save();
+    ctx.translate(canvas.width - 110, canvas.height - 60);
+    ctx.rotate(-0.4 + swingAnim * 1.1);
+    ctx.fillStyle = '#00E5FF'; ctx.fillRect(-8, -110, 16, 95);
+    ctx.fillStyle = '#FFD54F'; ctx.fillRect(-22, -20, 44, 10);
+    ctx.fillStyle = '#6D4C41'; ctx.fillRect(-6, -10, 12, 30);
+    ctx.restore();
   }
 }
 requestAnimationFrame(loop);
