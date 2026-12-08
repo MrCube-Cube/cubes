@@ -76,7 +76,7 @@ window.addEventListener('resize', resize); resize();
 let ws, myId = 'local', selColor = '#4CAF50', keys = {};
 let blocks = {}, players = {};
 let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false;
-let yaw = 0, pitch = -0.2, gameStarted = false;
+let yaw = 0, pitch = 0.2, gameStarted = false;
 
 for (let x = -6; x <= 6; x++) {
   for (let z = -6; z <= 6; z++) blocks[`${x},0,${z}`] = '#4CAF50';
@@ -235,11 +235,11 @@ function startGame() {
 function getLookBlock(placeMode) {
   const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
   const dirX = -Math.sin(yaw) * Math.cos(pitch);
-  const dirY = Math.sin(pitch);
+  const dirY = -Math.sin(pitch);
   const dirZ = -Math.cos(yaw) * Math.cos(pitch);
 
   let prev = null;
-  for (let d = 0.3; d <= 6.0; d += 0.04) {
+  for (let d = 0.25; d <= 6.0; d += 0.03) {
     const bx = Math.round(eyeX + dirX * d);
     const by = Math.round(eyeY + dirY * d);
     const bz = Math.round(eyeZ + dirZ * d);
