@@ -36,7 +36,7 @@
 </div>
 
 <div id="ui">
-  <div id="status">Подключение... (Зажми мышь чтобы крутить камеру)</div>
+  <div id="status">Подключение...</div>
   <div id="palette">
     <div class="color-btn active-btn" style="background:#4CAF50" onclick="pickColor(this, '#4CAF50')" title="Обычный"></div>
     <div class="color-btn" style="background:#f44336" onclick="pickColor(this, '#f44336')" title="Батут"></div>
@@ -128,12 +128,12 @@ function startGame() {
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
   ws.onopen = () => {
-    document.getElementById('status').innerText = 'Онлайн | Зажми ЛКМ чтобы крутить камеру';
+    document.getElementById('status').innerText = 'Онлайн | Зажми мышь чтобы крутить камеру';
     document.getElementById('status').style.color = '#4CAF50';
     ws.send(JSON.stringify({ type: 'join', nick, c1, c2 }));
   };
   ws.onerror = () => {
-    document.getElementById('status').innerText = 'Офлайн (Запусти server.py!)';
+    document.getElementById('status').innerText = 'Офлайн (Перезагрузи страницу)';
     document.getElementById('status').style.color = '#ff5252';
   };
   ws.onmessage = (e) => {
@@ -201,7 +201,6 @@ function shade(hex, percent) {
   return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
 }
 
-// Настоящая 3D-проекция точки в экранные координаты
 function project3D(x, y, z, camX, camY, camZ) {
   let dx = x - camX, dy = y - camY, dz = z - camZ;
   let cosY = Math.cos(-yaw), sinY = Math.sin(-yaw);
@@ -217,26 +216,25 @@ function project3D(x, y, z, camX, camY, camZ) {
 
 function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, color, camX, camY, camZ) {
   const hx = sizeX / 2, hy = sizeY / 2, hz = sizeZ / 2;
-  const v = [
+  const v = new Array(
     project3D(x-hx, y-hy, z-hz, camX, camY, camZ), project3D(x+hx, y-hy, z-hz, camX, camY, camZ),
     project3D(x+hx, y+hy, z-hz, camX, camY, camZ), project3D(x-hx, y+hy, z-hz, camX, camY, camZ),
     project3D(x-hx, y-hy, z+hz, camX, camY, camZ), project3D(x+hx, y-hy, z+hz, camX, camY, camZ),
     project3D(x+hx, y+hy, z+hz, camX, camY, camZ), project3D(x-hx, y+hy, z+hz, camX, camY, camZ)
-  ];
+  );
   if (v.some(p => !p)) return null;
 
-  const faces = [
-    { idx:, col: color },             // Верх
-    { idx:, col: shade(color, -35) }, // Низ
-    { idx:, col: shade(color, -15) }, // Перед
-    { idx:, col: shade(color, -15) }, // Зад
-    { idx:, col: shade(color, -25) }, // Лево
-    { idx:, col: shade(color, -25) }  // Право
-  ];
+  const faces = new Array(
+    { idx: new Array(3, 2, 6, 7), col: color },
+    { idx: new Array(0, 4, 5, 1), col: shade(color, -35) },
+    { idx: new Array(4, 7, 6, 5), col: shade(color, -15) },
+    { idx: new Array(0, 1, 2, 3), col: shade(color, -15) },
+    { idx: new Array(0, 3, 7, 4), col: shade(color, -25) },
+    { idx: new Array(1, 5, 6, 2), col: shade(color, -25) }
+  );
 
   for (let f of faces) {
     const p0 = v[f.idx[0]], p1 = v[f.idx[1]], p2 = v[f.idx[2]], p3 = v[f.idx[3]];
-    // Отсекаем невидимые задние грани
     const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
     if (cross < 0) {
       ctx.beginPath();
@@ -263,7 +261,6 @@ function loop() {
     if (col.toLowerCase() === '#ffeb3b') pos.z -= 0.08;
   }
 
-  // Движение относительно поворота камеры
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   if (keys['KeyW']) { pos.x -= sin * speed; pos.z -= cos * speed; }
   if (keys['KeyS']) { pos.x += sin * speed; pos.z += cos * speed; }
@@ -276,13 +273,12 @@ function loop() {
 
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z }));
 
-  // Позиция 3D-камеры позади игрока
   const camDist = 7;
   const camX = pos.x + Math.sin(yaw) * camDist * Math.cos(pitch);
   const camY = pos.y + Math.sin(pitch) * camDist + 1.5;
   const camZ = pos.z + Math.cos(yaw) * camDist * Math.cos(pitch);
 
-  let renderList = [];
+  let renderList = new Array();
   for (let k in blocks) {
     const [x, y, z] = k.split(',').map(Number);
     const dist = (x - camX)**2 + (y - camY)**2 + (z - camZ)**2;
@@ -319,5 +315,8 @@ function loop() {
 }
 loop();
 </script>
+</body>
+</html>
+
 </body>
 </html>
