@@ -250,6 +250,5 @@ app.on_cleanup.append(on_cleanup)
 app.router.add_get("/", index_handler)
 app.router.add_get("/ws", websocket_handler)
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 10000))
-    web.run_app(app, host="0.0.0.0", port=port)
+port = int(os.environ.get("PORT", 10000))
+web.run_app(app, host="0.0.0.0", port=port)
