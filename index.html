@@ -57,7 +57,6 @@
 </div>
 <div id="hotbar"></div>
 
-<!-- МОДАЛКА РЕДАКТОРА ПЕРСОНАЖА И РАС -->
 <div class="modal" id="editor-modal">
   <div class="panel">
     <h2 style="margin-bottom:10px;">🧬 Редактор персонажа и выбор расы</h2>
@@ -106,7 +105,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА НАСТРОЕК И СОХРАНЕНИЯ МИРА В ФАЙЛ -->
 <div class="modal" id="settings-modal" style="display:none;">
   <div class="panel" style="max-width:460px;">
     <h2>⚙️ Настройки мира и сохранения</h2>
@@ -123,18 +121,25 @@
     <button class="btn" id="close-settings-btn" style="width:100%;margin-top:14px;">Закрыть</button>
   </div>
 </div>
-<script src="https://cloudflare.com"></script>
 <script>
+(function() {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.' + 'net/npm/three@0.128.0/build/three.min.js';
+  s.onload = () => initGame();
+  document.head.appendChild(s);
+})();
+
+function initGame() {
 const BLOCK_DEFS = {
-  grass:    { name: 'Трава',     color: 0x4ade80 },
-  dirt:     { name: 'Земля',     color: 0x92400e },
-  stone:    { name: 'Камень',    color: 0x64748b },
-  wood:     { name: 'Доски',     color: 0xd97706 },
-  piston:   { name: 'Поршень',   color: 0xfacc15 },
-  drill:    { name: 'Бур',       color: 0xef4444 },
-  conveyor: { name: 'Конвейер',  color: 0x38bdf8 },
-  seat:     { name: 'Руль / Сид',color: 0xa855f7 },
-  wheel:    { name: 'Колесо',    color: 0x1e293b }
+  grass:    { name: 'Трава',      color: 0x4ade80 },
+  dirt:     { name: 'Земля',      color: 0x92400e },
+  stone:    { name: 'Камень',     color: 0x64748b },
+  wood:     { name: 'Доски',      color: 0xd97706 },
+  piston:   { name: 'Поршень',    color: 0xfacc15 },
+  drill:    { name: 'Бур',        color: 0xef4444 },
+  conveyor: { name: 'Конвейер',   color: 0x38bdf8 },
+  seat:     { name: 'Руль / Сид', color: 0xa855f7 },
+  wheel:    { name: 'Колесо',     color: 0x1e293b }
 };
 const HOTBAR_ITEMS = [
   { id: 'grass', name: 'Трава', hex: '#4ade80' },
@@ -149,14 +154,13 @@ const HOTBAR_ITEMS = [
 ];
 
 const RACE_PRESETS = {
-  human:  { name: 'Человек', hp: 100, speed: 1.0,  jump: 1.0,  scale: 1.0,  skin: '#f1c27d', eyes: '#38bdf8', shirt: '#3b82f6', pants: '#1e293b', headgear: 'none' },
-  elf:    { name: 'Эльф',    hp: 85,  speed: 1.32, jump: 1.25, scale: 0.96, skin: '#fde68a', eyes: '#4ade80', shirt: '#15803d', pants: '#3f6212', headgear: 'elf_ears' },
-  cyborg: { name: 'Киборг',  hp: 150, speed: 1.12, jump: 1.1,  scale: 1.04, skin: '#94a3b8', eyes: '#ef4444', shirt: '#0f172a', pants: '#334155', headgear: 'visor' },
-  golem:  { name: 'Голем',   hp: 220, speed: 0.85, jump: 0.9,  scale: 1.28, skin: '#57534e', eyes: '#f59e0b', shirt: '#44403c', pants: '#292524', headgear: 'horns' },
+  human:  { name: 'Человек',  hp: 100, speed: 1.0,  jump: 1.0,  scale: 1.0,  skin: '#f1c27d', eyes: '#38bdf8', shirt: '#3b82f6', pants: '#1e293b', headgear: 'none' },
+  elf:    { name: 'Эльф',     hp: 85,  speed: 1.32, jump: 1.25, scale: 0.96, skin: '#fde68a', eyes: '#4ade80', shirt: '#15803d', pants: '#3f6212', headgear: 'elf_ears' },
+  cyborg: { name: 'Киборг',   hp: 150, speed: 1.12, jump: 1.1,  scale: 1.04, skin: '#94a3b8', eyes: '#ef4444', shirt: '#0f172a', pants: '#334155', headgear: 'visor' },
+  golem:  { name: 'Голем',    hp: 220, speed: 0.85, jump: 0.9,  scale: 1.28, skin: '#57534e', eyes: '#f59e0b', shirt: '#44403c', pants: '#292524', headgear: 'horns' },
   custom: { name: 'Своя раса',hp: 120, speed: 1.1,  jump: 1.1,  scale: 1.0,  skin: '#e2e8f0', eyes: '#c084fc', shirt: '#6366f1', pants: '#1e1b4b', headgear: 'halo' }
 };
 
-// Сборка 3D-модельки персонажа с учётом расы, цветов и аксессуаров
 function buildCharacterMesh(app, scale = 1.0) {
   const group = new THREE.Group();
   const skinMat = new THREE.MeshLambertMaterial({ color: app.skin || '#f1c27d' });
@@ -190,7 +194,6 @@ function buildCharacterMesh(app, scale = 1.0) {
   armR.position.x = 0.4;
   group.add(armL, armR);
 
-  // Аксессуары расы
   const hg = app.headgear || 'none';
   if (hg === 'elf_ears') {
     const earGeo = new THREE.ConeGeometry(0.06, 0.24, 4);
@@ -301,11 +304,10 @@ function upsertRemotePlayer(p) {
   remotePlayers.set(p.id, { mesh, data: p });
 }
 
-// 3D-превью внутри окна редактора персонажа
 const prevBox = document.getElementById('preview-box');
 const prevScene = new THREE.Scene();
 prevScene.background = new THREE.Color(0x0f172a);
-const prevCam = new THREE.PerspectiveCamera(45, prevBox.clientWidth / 175, 0.1, 20);
+const prevCam = new THREE.PerspectiveCamera(45, (prevBox.clientWidth || 300) / 175, 0.1, 20);
 prevCam.position.set(0, 1.35, 3.1);
 prevScene.add(new THREE.AmbientLight(0xffffff, 0.85));
 const prevDir = new THREE.DirectionalLight(0xffffff, 0.7);
@@ -331,7 +333,6 @@ function refreshPreviewModel() {
 }
 refreshPreviewModel();
 
-// WebSocket подключение
 const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(`${proto}//${location.host}/ws`);
 ws.onmessage = (ev) => {
@@ -384,7 +385,6 @@ function showToast(txt) {
   clearTimeout(t._tm); t._tm = setTimeout(() => t.style.opacity = '0', 2200);
 }
 
-// Хотбар
 const hotbarEl = document.getElementById('hotbar');
 function renderHotbar() {
   hotbarEl.innerHTML = '';
@@ -431,7 +431,6 @@ function updatePhysics(dt) {
   if (keys['KeyA']) move.sub(right);
   if (move.lengthSq() > 0) move.normalize().multiplyScalar(spd);
 
-  // Эффект конвейера под ногами
   const under = worldBlocks.get(`${Math.round(playerPos.x)},${Math.round(playerPos.y - 0.6)},${Math.round(playerPos.z)}`);
   if (under && under.type === 'conveyor') {
     const cDirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -448,7 +447,6 @@ function updatePhysics(dt) {
     onGround = false;
   }
 
-  const h = 1.65 * playerStats.scale;
   playerPos.x += playerVel.x * dt;
   if (isSolid(playerPos.x, playerPos.y + 0.3, playerPos.z) || isSolid(playerPos.x, playerPos.y + 1.2, playerPos.z)) {
     playerPos.x -= playerVel.x * dt;
@@ -475,7 +473,6 @@ function getAimHit() {
   const hits = raycaster.intersectObjects(Array.from(blockMeshes.values()), false);
   return hits[0] || null;
 }
-// Логика карточек рас и слайдеров редактора
 let chosenRace = 'human';
 document.querySelectorAll('.race-card').forEach(card => {
   card.onclick = () => {
@@ -537,7 +534,6 @@ document.getElementById('open-editor-btn').onclick = () => {
   refreshPreviewModel();
 };
 
-// Настройки, прорисовка до 1000 блоков и сохранение/загрузка мира в файл
 document.getElementById('open-settings-btn').onclick = () => {
   document.exitPointerLock();
   document.getElementById('settings-modal').style.display = 'flex';
@@ -581,7 +577,6 @@ document.getElementById('inp-upload-world').onchange = (e) => {
   r.readAsText(file);
 };
 
-// Управление камерой и действиями
 renderer.domElement.onclick = () => {
   if (document.getElementById('editor-modal').style.display === 'none' &&
       document.getElementById('settings-modal').style.display === 'none') {
@@ -677,6 +672,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
