@@ -14,15 +14,15 @@
   #status { background: rgba(0,0,0,0.68); padding: 5px 8px; border-radius: 4px; font-size: 12px; }
   #btn-settings { background: #37474F; padding: 5px 10px; font-size: 13px; border: 1px solid #78909C; }
   #hp-wrap { background: rgba(0,0,0,0.75); padding: 4px 8px; border-radius: 5px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; }
-  #hp-bar-bg { width: 90px; height: 10px; background: #424242; border-radius: 5px; overflow: hidden; }
+  #hp-bar-bg { width: 80px; height: 10px; background: #424242; border-radius: 5px; overflow: hidden; }
   #hp-bar-fill { width: 100%; height: 100%; background: #f44336; transition: width 0.2s; }
-  #palette { position: fixed; top: 40px; left: 10px; display: none; flex-wrap: wrap; gap: 4px; max-width: 96vw; z-index: 5; }
-  .block-slot { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.68); padding: 3px 7px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 11px; font-weight: bold; }
-  .block-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
-  .active-btn { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.05); }
+  #palette { position: fixed; top: 40px; left: 10px; display: none; flex-wrap: wrap; gap: 4px; max-width: 97vw; z-index: 5; }
+  .block-slot { display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.68); padding: 3px 6px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; font-size: 11px; font-weight: bold; }
+  .block-swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid white; flex-shrink: 0; }
+  .active-btn { border-color: #fff; background: rgba(255,255,255,0.28); transform: scale(1.05); }
   #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(255,255,255,0.9); pointer-events: none; display: none; text-shadow: 0 0 3px black; }
-  #chat { position: fixed; bottom: 10px; left: 10px; width: 265px; background: rgba(0,0,0,0.65); padding: 7px; border-radius: 6px; display: none; z-index: 5; }
-  #messages { height: 70px; overflow-y: auto; font-size: 12px; margin-bottom: 4px; word-wrap: break-word; }
+  #chat { position: fixed; bottom: 10px; left: 10px; width: 255px; background: rgba(0,0,0,0.65); padding: 7px; border-radius: 6px; display: none; z-index: 5; }
+  #messages { height: 65px; overflow-y: auto; font-size: 12px; margin-bottom: 4px; word-wrap: break-word; }
 </style>
 <style>
   .hud-widget { position: fixed; z-index: 7; transform-origin: center; }
@@ -30,12 +30,12 @@
   .m-btn { background: rgba(255,255,255,0.28); height: 50px; width: 50px; font-size: 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; }
   #joy-wrap { right: 25px; bottom: 25px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); display: none; }
   #joy-stick { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.75); left: 37px; top: 37px; pointer-events: none; }
-  #act-wrap { left: 20px; bottom: 130px; display: none; gap: 6px; flex-wrap: wrap; max-width: 240px; }
-  .act-btn { background: rgba(33,150,243,0.45); padding: 11px 12px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(255,255,255,0.5); }
+  #act-wrap { left: 15px; bottom: 125px; display: none; gap: 5px; flex-wrap: wrap; max-width: 260px; }
+  .act-btn { background: rgba(33,150,243,0.5); padding: 10px 11px; border-radius: 10px; font-size: 12px; border: 1px solid rgba(255,255,255,0.5); }
   .edit-outline { outline: 2px dashed #FFEB3B; background: rgba(255,235,59,0.2) !important; }
-  #settings-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 30; }
-  .modal-card { background: #263238; padding: 18px; border-radius: 10px; width: 310px; max-width: 90vw; display: flex; flex-direction: column; gap: 10px; border: 1px solid #546E7A; }
-  .row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  #settings-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 30; }
+  .modal-card { background: #263238; padding: 16px; border-radius: 10px; width: 325px; max-width: 92vw; display: flex; flex-direction: column; gap: 9px; border: 1px solid #546E7A; max-height: 90vh; overflow-y: auto; }
+  .row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -58,26 +58,32 @@
   <div id="status">Подключение...</div>
 </div>
 <div id="palette">
-  <div class="block-slot active-btn" onclick="pickItem(this, 'block', '#4CAF50')"><div class="block-swatch" style="background:#4CAF50"></div>1. Трава</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#8D6E63')"><div class="block-swatch" style="background:#8D6E63"></div>2. Земля</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#9E9E9E')"><div class="block-swatch" style="background:#9E9E9E"></div>3. Камень</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#FFF8E1')"><div class="block-swatch" style="background:#FFF8E1"></div>4. Белый</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#263238')"><div class="block-swatch" style="background:#263238"></div>5. Тёмный</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#f44336')"><div class="block-swatch" style="background:#f44336"></div>6. Батут</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>7. Ускоритель</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>8. Конвейер</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>9. Поршень</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#76FF03')"><div class="block-swatch" style="background:#76FF03"></div>0. Слизь</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#212121')"><div class="block-swatch" style="background:#212121"></div>-. Колёса</div>
-  <div class="block-slot" onclick="pickItem(this, 'block', '#FF9800')"><div class="block-swatch" style="background:#FF9800"></div>=. Руль (F)</div>
-  <div class="block-slot" style="border-color:#00E5FF;" onclick="pickItem(this, 'sword', '#00E5FF')">⚔️ Меч (X)</div>
-  <div class="block-slot" style="border-color:#FF5722;" onclick="pickItem(this, 'egg', 'blaze2')">🔥 Яйцо: Блейз 2.0</div>
-  <div class="block-slot" style="border-color:#B0BEC5;" onclick="pickItem(this, 'egg', 'wolf')">🐺 Яйцо: Волчак</div>
+  <div class="block-slot active-btn" onclick="pickItem(this, 'block', '#4CAF50')"><div class="block-swatch" style="background:#4CAF50"></div>Трава</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#8D6E63')"><div class="block-swatch" style="background:#8D6E63"></div>Земля</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#9E9E9E')"><div class="block-swatch" style="background:#9E9E9E"></div>Камень</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FFF8E1')"><div class="block-swatch" style="background:#FFF8E1"></div>Белый</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#263238')"><div class="block-swatch" style="background:#263238"></div>Тёмный</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#f44336')"><div class="block-swatch" style="background:#f44336"></div>Батут</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#2196F3')"><div class="block-swatch" style="background:#2196F3"></div>Ускор.</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FFEB3B')"><div class="block-swatch" style="background:#FFEB3B"></div>Конвейер</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#9C27B0')"><div class="block-swatch" style="background:#9C27B0"></div>Поршень (R)</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#76FF03')"><div class="block-swatch" style="background:#76FF03"></div>Слизь</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#212121')"><div class="block-swatch" style="background:#212121"></div>Колёса</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#FF9800')"><div class="block-swatch" style="background:#FF9800"></div>Руль 1</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#1DE9B6')"><div class="block-swatch" style="background:#1DE9B6"></div>Руль 2.0</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#E91E63')"><div class="block-swatch" style="background:#E91E63"></div>Шар (Вверх)</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#00BCD4')"><div class="block-swatch" style="background:#00BCD4"></div>Бур</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#3F51B5')"><div class="block-swatch" style="background:#3F51B5"></div>Лифт (E)</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#009688')"><div class="block-swatch" style="background:#009688"></div>Подшипник</div>
+  <div class="block-slot" onclick="pickItem(this, 'block', '#D500F9')"><div class="block-swatch" style="background:#D500F9"></div>Магнит</div>
+  <div class="block-slot" style="border-color:#00E5FF;" onclick="pickItem(this, 'sword', '#00E5FF')">⚔️ Меч</div>
+  <div class="block-slot" style="border-color:#FF5722;" onclick="pickItem(this, 'egg', 'blaze2')">🔥 Блейз 2.0</div>
+  <div class="block-slot" style="border-color:#B0BEC5;" onclick="pickItem(this, 'egg', 'wolf')">🐺 Волчак</div>
 </div>
 
 <div id="chat">
   <div id="messages"></div>
-  <input id="chat-in" placeholder="Enter — чат | ЛКМ по мобу — удар" style="width: 92%; padding: 6px;">
+  <input id="chat-in" placeholder="Enter — чат | E — актив. механизм" style="width: 92%; padding: 5px;">
 </div>
 
 <div id="dpad-wrap" class="hud-widget">
@@ -91,21 +97,29 @@
 <div id="joy-wrap" class="hud-widget"><div id="joy-stick"></div></div>
 
 <div id="act-wrap" class="hud-widget">
+  <button class="act-btn" style="background:rgba(121,85,72,0.85)" ontouchstart="removeBlock()">⛏️ Ломать</button>
   <button class="act-btn" style="background:rgba(244,67,54,0.65)" ontouchstart="attackTarget()">⚔️ Удар</button>
-  <button class="act-btn" ontouchstart="jump()">Прыг</button>
+  <button class="act-btn" style="background:rgba(76,175,80,0.75)" ontouchstart="interactBlock()">⚡ Активац.</button>
+  <button class="act-btn" ontouchstart="jump()" ontouchend="keys['Space']=false">Прыг/Вверх</button>
+  <button class="act-btn" style="background:rgba(96,125,139,0.7)" ontouchstart="keys['KeyC']=true" ontouchend="keys['KeyC']=false">Вниз</button>
   <button class="act-btn" id="btn-sprint" style="background:rgba(255,152,0,0.45)" ontouchstart="toggleSprint()">Бег</button>
-  <button class="act-btn" style="background:rgba(156,39,176,0.55)" ontouchstart="toggleDrive()">Руль</button>
 </div>
 <div id="settings-modal">
   <div class="modal-card">
     <h3 style="margin:0;">Настройки игры</h3>
-    <div class="row"><span>Сенса: <b id="sens-val">7</b></span><input type="range" id="sens" min="1" max="20" step="0.5" value="7" style="width:150px;" oninput="updateSens(this.value)"></div>
-    <div class="row"><span>Управление (тел.):</span><select id="ctrl-mode" onchange="setCtrlMode(this.value)" style="padding:5px;"><option value="joy">Джойстик</option><option value="dpad">Кнопки</option></select></div>
-    <div class="row"><span>Размер кнопок: <b id="scale-val">1.0</b></span><input type="range" id="hud-scale" min="0.7" max="1.6" step="0.1" value="1.0" style="width:130px;" oninput="setHudScale(this.value)"></div>
-    <button id="btn-edit-hud" style="background:#FF9800;" onclick="toggleEditHud()">✋ Передвинуть кнопки на экране</button>
+    <div class="row"><span>Сенса: <b id="sens-val">7</b></span><input type="range" id="sens" min="1" max="20" step="0.5" value="7" style="width:140px;" oninput="updateSens(this.value)"></div>
+    <div class="row"><span>Прорисовка: <b id="render-val">25</b> бл.</span><input type="range" id="render-dist" min="1" max="1000" step="1" value="25" style="width:130px;" oninput="updateRenderDist(this.value)"></div>
+    <div class="row"><span>Управление (тел.):</span><select id="ctrl-mode" onchange="setCtrlMode(this.value)" style="padding:4px;"><option value="joy">Джойстик</option><option value="dpad">Кнопки</option></select></div>
+    <div class="row"><span>Размер кнопок: <b id="scale-val">1.0</b></span><input type="range" id="hud-scale" min="0.7" max="1.6" step="0.1" value="1.0" style="width:120px;" oninput="setHudScale(this.value)"></div>
+    <button id="btn-edit-hud" style="background:#FF9800; padding:7px;" onclick="toggleEditHud()">✋ Передвинуть кнопки на экране</button>
     <hr style="width:100%; border-color:#455A64;">
-    <div class="row"><span>Цвет куба:</span><div><input type="color" id="set-c1" style="padding:1px; width:40px; height:30px;"><input type="color" id="set-c2" style="padding:1px; width:40px; height:30px;"><button onclick="applyColor()" style="padding:5px 8px; font-size:12px;">ОК</button></div></div>
-    <button onclick="toggleSettings()" style="background:#4CAF50;">Закрыть</button>
+    <div class="row"><span>Цвет куба:</span><div><input type="color" id="set-c1" style="padding:1px; width:38px; height:28px;"><input type="color" id="set-c2" style="padding:1px; width:38px; height:28px;"><button onclick="applyColor()" style="padding:4px 8px; font-size:12px;">ОК</button></div></div>
+    <hr style="width:100%; border-color:#455A64;">
+    <div class="row">
+      <button onclick="saveBackup()" style="background:#0288D1; padding:6px 8px; font-size:12px;">💾 Сохранить мир</button>
+      <button onclick="restoreBackup()" style="background:#689F38; padding:6px 8px; font-size:12px;">♻️ Загрузить мир</button>
+    </div>
+    <button onclick="toggleSettings()" style="background:#4CAF50; padding:7px;">Закрыть</button>
   </div>
 </div>
 
@@ -121,8 +135,10 @@ let ws, myId = 'local', itemMode = 'block', selVal = '#4CAF50', keys = {};
 let blocks = {}, players = {}, mobs = {}, fireballs = [];
 let pos = { x: 0, y: 1.5, z: 0 }, velY = 0, onGround = false, myHp = 100;
 let yaw = 0, pitch = 0.2, gameStarted = false, swingAnim = 0;
-let mouseSens = 0.007, mobileSprint = false, isDriving = false;
-let ctrlMode = 'joy', editHudMode = false, joyVec = { x: 0, z: 0 }, vehOffsets = {};
+let mouseSens = 0.007, renderDistSq = 625, mobileSprint = false;
+let isDriving = false, isRotDrive = false, pistonMode = 'AUTO';
+let ctrlMode = 'joy', editHudMode = false, joyVec = { x: 0, z: 0 };
+let vehOffsets = {}, bearingList = [], magnetList = [];
 
 for (let x = -12; x <= 12; x++) {
   for (let z = -12; z <= 12; z++) {
@@ -138,21 +154,42 @@ window.onload = () => {
     document.getElementById('c2').value = localStorage.getItem('cube_c2') || '#00ddff';
   }
   const s = localStorage.getItem('cube_sens') || '7'; document.getElementById('sens').value = s; updateSens(s);
+  const rd = localStorage.getItem('cube_rdist') || '25'; document.getElementById('render-dist').value = rd; updateRenderDist(rd);
   const cm = localStorage.getItem('cube_ctrl') || 'joy'; document.getElementById('ctrl-mode').value = cm; ctrlMode = cm;
   const sc = localStorage.getItem('cube_scale') || '1.0'; document.getElementById('hud-scale').value = sc; setHudScale(sc);
 };
+function saveBackup() {
+  try {
+    localStorage.setItem('cube_world_backup', JSON.stringify(blocks));
+    addMsg('Система', '💾 Мир сохранён в память твоего устройства!');
+  } catch (e) {
+    addMsg('Система', 'Ошибка сохранения (слишком много блоков)');
+  }
+}
+
+function restoreBackup() {
+  const raw = localStorage.getItem('cube_world_backup');
+  if (!raw) { addMsg('Система', 'Нет сохранённого мира!'); return; }
+  try {
+    const saved = JSON.parse(raw);
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'restore_world', blocks: saved }));
+  } catch (e) {}
+}
+
+setInterval(() => { if (gameStarted && Object.keys(blocks).length > 10) localStorage.setItem('cube_world_backup', JSON.stringify(blocks)); }, 20000);
+
 function updateHp(hp) {
   myHp = Math.max(0, Math.min(100, hp));
   document.getElementById('hp-bar-fill').style.width = myHp + '%';
   document.getElementById('hp-text').innerText = myHp;
   if (myHp <= 0) {
-    pos = { x: 0, y: 2.5, z: 0 }; velY = 0; myHp = 100;
-    updateHp(100);
+    pos = { x: 0, y: 2.5, z: 0 }; velY = 0; myHp = 100; updateHp(100);
     addMsg('Система', '💀 Ты погиб и возродился на спавне!');
   }
 }
 
 function updateSens(val) { document.getElementById('sens-val').innerText = val; mouseSens = Number(val) * 0.001; localStorage.setItem('cube_sens', val); }
+function updateRenderDist(val) { document.getElementById('render-val').innerText = val; renderDistSq = Number(val) * Number(val); localStorage.setItem('cube_rdist', val); }
 function setCtrlMode(mode) { ctrlMode = mode; localStorage.setItem('cube_ctrl', mode); if (!gameStarted) return; document.getElementById('joy-wrap').style.display = (mode === 'joy') ? 'block' : 'none'; document.getElementById('dpad-wrap').style.display = (mode === 'dpad') ? 'grid' : 'none'; }
 function setHudScale(val) { document.getElementById('scale-val').innerText = val; localStorage.setItem('cube_scale', val); document.querySelectorAll('.hud-widget').forEach(el => el.style.transform = `scale(${val})`); }
 
@@ -299,13 +336,16 @@ function startGame() {
 
   const wsUrl = location.host ? ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host) : 'ws://127.0.0.1:8765';
   ws = new WebSocket(wsUrl);
-  ws.onopen = () => { document.getElementById('status').innerText = 'Онлайн'; document.getElementById('status').style.color = '#4CAF50'; ws.send(JSON.stringify({ type: 'join', nick, c1, c2 })); };
+  ws.onopen = () => { document.getElementById('status').innerText = 'Онлайн | E — актив. | R — ось поршня'; document.getElementById('status').style.color = '#4CAF50'; ws.send(JSON.stringify({ type: 'join', nick, c1, c2 })); };
   ws.onerror = () => { document.getElementById('status').innerText = 'Офлайн'; document.getElementById('status').style.color = '#ff5252'; };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'init') { delete players['local']; myId = msg.id; blocks = msg.blocks; players = msg.players; mobs = msg.mobs || {}; }
+    else if (msg.type === 'world_reload') { blocks = msg.blocks; vehOffsets = {}; }
     else if (msg.type === 'players') players = msg.players;
     else if (msg.type === 'mobs') { mobs = msg.mobs || {}; fireballs = msg.fireballs || []; }
+    else if (msg.type === 'bearings') bearingList = msg.list || [];
+    else if (msg.type === 'magnets') magnetList = msg.list || [];
     else if (msg.type === 'hurt' && msg.target === myId) {
       updateHp(myHp - msg.dmg);
       const ang = Math.atan2(pos.z - msg.from_z, pos.x - msg.from_x);
@@ -316,338 +356,302 @@ function startGame() {
       if (msg.color) blocks[k] = msg.color; else delete blocks[k];
       delete vehOffsets[k];
     } else if (msg.type === 'driving') {
-      isDriving = msg.active;
-      document.getElementById('status').innerText = isDriving ? '🚗 ЗА РУЛЁМ' : 'Онлайн';
+      isDriving = msg.active; isRotDrive = msg.rot || false;
+      document.getElementById('status').innerText = isDriving ? (isRotDrive ? '🛸 РУЛЬ 2.0 (Вращение по камере, E — выйти)' : '🚗 ЗА РУЛЁМ (E — выйти)') : 'Онлайн | E — актив.';
       document.getElementById('status').style.color = isDriving ? '#FF9800' : '#4CAF50';
     } else if (msg.type === 'veh_sync') {
       const under = `${Math.round(pos.x)},${Math.round(pos.y - 0.7)},${Math.round(pos.z)}`;
-      const prevOff = vehOffsets[under] || { ox: 0, oz: 0 };
-      if (msg.keys.includes(under)) { pos.x += (msg.ox - prevOff.ox); pos.z += (msg.oz - prevOff.oz); }
-      for (let k of msg.keys) vehOffsets[k] = { ox: msg.ox, oz: msg.oz };
+      const prevOff = vehOffsets[under] || { ox: 0, oy: 0, oz: 0 };
+      if (msg.keys.includes(under)) { pos.x += (msg.ox - prevOff.ox); pos.y += (msg.oy - prevOff.oy); pos.z += (msg.oz - prevOff.oz); }
+      for (let k of msg.keys) vehOffsets[k] = { ox: msg.ox, oy: msg.oy, oz: msg.oz };
     } else if (msg.type === 'veh_step') {
       const under = `${Math.round(pos.x)},${Math.round(pos.y - 0.7)},${Math.round(pos.z)}`;
-      const prevOff = vehOffsets[under] || { ox: 0, oz: 0 };
-      if (msg.old.includes(under)) { pos.x += (msg.dx + msg.ox - prevOff.ox); pos.z += (msg.dz + msg.oz - prevOff.oz); }
+      const prevOff = vehOffsets[under] || { ox: 0, oy: 0, oz: 0 };
+      if (msg.old.includes(under)) { pos.x += (msg.dx + msg.ox - prevOff.ox); pos.y += (msg.dy + msg.oy - prevOff.oy); pos.z += (msg.dz + msg.oz - prevOff.oz); }
       for (let k of msg.old) { delete blocks[k]; delete vehOffsets[k]; }
-      for (let k in msg.new_blocks) { blocks[k] = msg.new_blocks[k]; vehOffsets[k] = { ox: msg.ox, oz: msg.oz }; }
+      for (let k in msg.new_blocks) { blocks[k] = msg.new_blocks[k]; vehOffsets[k] = { ox: msg.ox, oy: msg.oy, oz: msg.oz }; }
     } else if (msg.type === 'chat') addMsg(msg.nick, msg.text);
   };
 }
-function getLookBlock(placeMode) {
-  const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
-  const dirX = -Math.sin(yaw) * Math.cos(pitch), dirY = -Math.sin(pitch), dirZ = -Math.cos(yaw) * Math.cos(pitch);
-  let prev = null;
-  for (let d = 0.25; d <= 6.0; d += 0.03) {
-    const bx = Math.round(eyeX + dirX * d), by = Math.round(eyeY + dirY * d), bz = Math.round(eyeZ + dirZ * d);
-    if (blocks[`${bx},${by},${bz}`]) return placeMode ? prev : { bx, by, bz };
-    prev = { bx, by, bz };
-  }
-  if (placeMode) return { bx: Math.round(eyeX + dirX * 2.5), by: Math.round(eyeY + dirY * 2.5), bz: Math.round(eyeZ + dirZ * 2.5) };
-  return null;
-}
+    // --- УПРАВЛЕНИЕ МЕХАНИЗМАМИ, ПОСТРОЙКОЙ И ТРАНСПОРТОМ ---
+    const raycaster = new THREE.Raycaster();
+    raycaster.far = 12;
 
-function getAimedEntity() {
-  const eyeX = pos.x, eyeY = pos.y + 0.4, eyeZ = pos.z;
-  const dirX = -Math.sin(yaw) * Math.cos(pitch), dirY = -Math.sin(pitch), dirZ = -Math.cos(yaw) * Math.cos(pitch);
-  for (let d = 0.5; d <= 3.8; d += 0.15) {
-    const px = eyeX + dirX * d, py = eyeY + dirY * d, pz = eyeZ + dirZ * d;
-    for (let mid in mobs) {
-      const m = mobs[mid];
-      if (Math.hypot(m.x - px, m.z - pz) < 0.85 && Math.abs(m.y - py) < 1.1) return mid;
+    function getTargetBlock() {
+        raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+        const meshes = Array.from(blockMeshes.values());
+        const hits = raycaster.intersectObjects(meshes, false);
+        return hits.length > 0 ? hits[0] : null;
     }
-    for (let pid in players) {
-      if (pid === myId) continue;
-      const p = players[pid];
-      if (Math.hypot(p.x - px, p.z - pz) < 0.75 && Math.abs(p.y - py) < 1.0) return pid;
+
+    // Определение направления установки блока от взгляда игрока
+    function getFacingDir() {
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        if (Math.abs(dir.x) > Math.abs(dir.z)) return dir.x > 0 ? 1 : 3;
+        return dir.z > 0 ? 2 : 0;
     }
-  }
-  return null;
-}
 
-function attackTarget() {
-  swingAnim = 1.0;
-  const tid = getAimedEntity();
-  if (tid && ws && ws.readyState === 1) {
-    const dmg = (itemMode === 'sword') ? 22 : 10;
-    ws.send(JSON.stringify({ type: 'hit', target: tid, dmg }));
-    return true;
-  }
-  return false;
-}
+    // Проверка, сидит ли игрок в машине (на сиденье)
+    let seatedPos = null;
+    let carYaw = 0;
 
-function primaryAction() {
-  if (itemMode === 'sword' || getAimedEntity()) {
-    attackTarget();
-    return;
-  }
-  const target = getLookBlock(true);
-  if (!target) return;
-  const { bx, by, bz } = target;
-  if (itemMode === 'egg') {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'spawn_mob', mob: selVal, x: bx, y: by, z: bz }));
-    return;
-  }
-  if (Math.abs(bx - pos.x) < 0.7 && Math.abs(bz - pos.z) < 0.7 && (by - pos.y) > -0.8 && (by - pos.y) < 0.9) return;
-  let blockVal = selVal;
-  const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
-  const fDir = (Math.abs(dx) > Math.abs(dz)) ? (dx > 0 ? 'E' : 'W') : (dz > 0 ? 'S' : 'N');
-  if (selVal === '#FFEB3B' || selVal === '#9C27B0' || selVal === '#FF9800') blockVal = selVal + ':' + fDir;
-  blocks[`${bx},${by},${bz}`] = blockVal;
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: bx, y: by, z: bz, color: blockVal }));
-}
-
-function removeBlock() {
-  const target = getLookBlock(false);
-  if (!target) return;
-  delete blocks[`${target.bx},${target.by},${target.bz}`];
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'block', x: target.bx, y: target.by, z: target.bz, color: null }));
-}
-
-function toggleDrive() {
-  if (isDriving) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: 0, y: 0, z: 0 })); return; }
-  const target = getLookBlock(false);
-  if (target && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'drive_toggle', x: target.bx, y: target.by, z: target.bz }));
-}
-function sendChat() {
-  const inp = document.getElementById('chat-in'), txt = inp.value.trim();
-  inp.value = ''; inp.blur();
-  if (!txt) return;
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'chat', text: txt }));
-  else addMsg(players[myId]?.nick || 'Ты', txt);
-}
-
-function jump() { if (onGround) { velY = 7.4; onGround = false; } }
-
-const slotKeys = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','KeyX','KeyC','KeyV'];
-  window.addEventListener('wheel', e => {
-  if (!gameStarted || editHudMode || document.getElementById('settings-modal').style.display === 'flex') return;
-  const slots = Array.from(document.querySelectorAll('.block-slot'));
-  const cur = slots.findIndex(s => s.classList.contains('active-btn'));
-  const dir = e.deltaY > 0 ? 1 : -1;
-  const next = (cur + dir + slots.length) % slots.length;
-  if (slots[next]) slots[next].click();
-});
-
-window.addEventListener('keydown', e => {
-  if (!gameStarted) return;
-  const chatIn = document.getElementById('chat-in');
-  if (document.activeElement === chatIn) {
-    if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
-    if (e.key === 'Escape') chatIn.blur();
-    return;
-  }
-  if (e.key === 'Enter' || e.code === 'KeyT') {
-    e.preventDefault(); keys = {};
-    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
-    chatIn.focus(); return;
-  }
-  const sIdx = slotKeys.indexOf(e.code);
-  if (sIdx !== -1) { const slots = document.querySelectorAll('.block-slot'); if (slots[sIdx]) slots[sIdx].click(); }
-  keys[e.code] = true;
-  if (e.code === 'Space') jump();
-  if (e.code === 'KeyF') toggleDrive();
-  if (e.code === 'KeyE') primaryAction();
-  if (e.code === 'KeyQ') removeBlock();
-});
-window.addEventListener('keyup', e => keys[e.code] = false);
-
-function checkCollision(nx, ny, nz) {
-  const r = 0.26, hBot = 0.48, hTop = 0.55;
-  for (let x = Math.round(nx - r); x <= Math.round(nx + r); x++)
-    for (let y = Math.round(ny - hBot); y <= Math.round(ny + hTop); y++)
-      for (let z = Math.round(nz - r); z <= Math.round(nz + r); z++)
-        if (blocks[`${x},${y},${z}`]) return true;
-  return false;
-}
-
-function shade(hex, percent) {
-  let num = parseInt(hex.replace('#',''), 16), amt = Math.round(2.55 * percent),
-      R = Math.min(255, Math.max(0, (num >> 16) + amt)), G = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt)), B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
-  return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
-}
-
-function project3D(x, y, z, camX, camY, camZ) {
-  let dx = x - camX, dy = y - camY, dz = z - camZ;
-  let cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-  let rx = dx * cosY - dz * sinY, rz = -(dx * sinY + dz * cosY);
-  let cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-  let ry = dy * cosP + rz * sinP, fz = -dy * sinP + rz * cosP;
-  if (fz <= 0.15) return null;
-  let fov = Math.min(canvas.width, canvas.height) * 0.85;
-  return { x: canvas.width / 2 + (rx / fz) * fov, y: canvas.height / 2 - (ry / fz) * fov, z: fz };
-}
-
-function draw3DCube(x, y, z, sizeX, sizeY, sizeZ, rawColor, camX, camY, camZ, highlight) {
-  const parts = rawColor.split(':'), color = parts[0], dir = parts[1] || '';
-  const hx = sizeX / 2, hy = sizeY / 2, hz = sizeZ / 2;
-  const v = new Array(
-    project3D(x-hx, y-hy, z-hz, camX, camY, camZ), project3D(x+hx, y-hy, z-hz, camX, camY, camZ),
-    project3D(x+hx, y+hy, z-hz, camX, camY, camZ), project3D(x-hx, y+hy, z-hz, camX, camY, camZ),
-    project3D(x-hx, y-hy, z+hz, camX, camY, camZ), project3D(x+hx, y-hy, z+hz, camX, camY, camZ),
-    project3D(x+hx, y+hy, z+hz, camX, camY, camZ), project3D(x-hx, y+hy, z+hz, camX, camY, camZ)
-  );
-  if (v.some(p => !p)) return null;
-  const faces = new Array(
-    { idx: new Array(3, 2, 6, 7), col: color }, { idx: new Array(0, 4, 5, 1), col: shade(color, -35) },
-    { idx: new Array(4, 7, 6, 5), col: shade(color, -15) }, { idx: new Array(0, 1, 2, 3), col: shade(color, -15) },
-    { idx: new Array(0, 3, 7, 4), col: shade(color, -25) }, { idx: new Array(1, 5, 6, 2), col: shade(color, -25) }
-  );
-  for (let f of faces) {
-    const p0 = v[f.idx[0]], p1 = v[f.idx[1]], p2 = v[f.idx[2]], p3 = v[f.idx[3]];
-    if ((p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x) > 0) {
-      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
-      ctx.fillStyle = f.col; ctx.fill();
-      ctx.strokeStyle = highlight ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.22)';
-      ctx.lineWidth = highlight ? 2 : 1; ctx.stroke();
-    }
-  }
-  if (dir) {
-    let ax = 0, az = 0;
-    if (dir === 'N') az = -0.32; if (dir === 'S') az = 0.32; if (dir === 'E') ax = 0.32; if (dir === 'W') ax = -0.32;
-    const tip = project3D(x + ax, y + hy + 0.02, z + az, camX, camY, camZ);
-    const left = project3D(x - ax * 0.7 - az * 0.65, y + hy + 0.02, z - az * 0.7 + ax * 0.65, camX, camY, camZ);
-    const right = project3D(x - ax * 0.7 + az * 0.65, y + hy + 0.02, z - az * 0.7 - ax * 0.65, camX, camY, camZ);
-    if (tip && left && right) {
-      ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.closePath();
-      ctx.fillStyle = (color === '#FFEB3B') ? '#222222' : '#FFFFFF'; ctx.fill();
-    }
-  }
-  return project3D(x, y + hy + 0.3, z, camX, camY, camZ);
-}
-function drawHpBar(screenPos, name, hp, maxHp) {
-  if (!screenPos) return;
-  ctx.font = 'bold 12px sans-serif';
-  const w = Math.max
-(60, ctx.measureText(name).width + 12);
-  ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  ctx.fillRect(screenPos.x - w/2, screenPos.y - 26, w, 24);
-  ctx.fillStyle = 'white'; ctx.textAlign = 'center';
-  ctx.fillText(name, screenPos.x, screenPos.y - 13);
-  ctx.fillStyle = '#424242';
-  ctx.fillRect(screenPos.x - w/2 + 4, screenPos.y - 9, w - 8, 5);
-  ctx.fillStyle = '#f44336';
-  ctx.fillRect(screenPos.x - w/2 + 4, screenPos.y - 9, (w - 8) * Math.max(0, hp / maxHp), 5);
-}
-
-let lastTime = performance.now(), lastNetSend = 0, lastDriveInput = '';
-
-function loop(now) {
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-  swingAnim = Math.max(0, swingAnim - dt * 5);
-
-  ctx.fillStyle = '#87CEEB';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  let inFwd = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) - joyVec.z;
-  let inSide = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + joyVec.x;
-
-  if (isDriving) {
-    const sin = Math.sin(yaw), cos = Math.cos(yaw);
-    let wx = -sin * inFwd + cos * inSide, wz = -cos * inFwd - sin * inSide;
-    let dx = Math.abs(wx) > 0.35 ? Math.sign(wx) : 0, dz = Math.abs(wz) > 0.35 ? Math.sign(wz) : 0;
-    const inpStr = `${dx},${dz}`;
-    if (inpStr !== lastDriveInput && ws && ws.readyState === 1) { lastDriveInput = inpStr; ws.send(JSON.stringify({ type: 'drive_input', dx, dz })); }
-  } else {
-    let isSprint = keys['ShiftLeft'] || keys['ShiftRight'] || mobileSprint;
-    let speed = (isSprint ? 5.6 : 3.2) * dt;
-    const underKey = `${Math.round(pos.x)},${Math.round(pos.y - 0.6)},${Math.round(pos.z)}`;
-    const rawBlock = blocks[underKey];
-    if (rawBlock) {
-      const bParts = rawBlock.split(':'), bCol = bParts[0].toLowerCase(), bDir = bParts[1] || 'N';
-      if (bCol === '#2196f3') speed *= 2.0;
-      if (bCol === '#f44336') { velY = 10.5; onGround = false; }
-      if (bCol === '#ffeb3b') {
-        const cSpd = 2.8 * dt;
-        if (bDir === 'N' && !checkCollision(pos.x, pos.y, pos.z - cSpd)) pos.z -= cSpd;
-        if (bDir === 'S' && !checkCollision(pos.x, pos.y, pos.z + cSpd)) pos.z += cSpd;
-        if (bDir === 'E' && !checkCollision(pos.x + cSpd, pos.y, pos.z)) pos.x += cSpd;
-        if (bDir === 'W' && !checkCollision(pos.x - cSpd, pos.y, pos.z)) pos.x -= cSpd;
-      }
-    }
-    const sin = Math.sin(yaw), cos = Math.cos(yaw);
-    let moveX = (-sin * inFwd + cos * inSide) * speed, moveZ = (-cos * inFwd - sin * inSide) * speed;
-    if (!checkCollision(pos.x + moveX, pos.y, pos.z)) pos.x += moveX;
-    if (!checkCollision(pos.x, pos.y, pos.z + moveZ)) pos.z += moveZ;
-  }
-
-  velY -= 18.0 * dt;
-  const dy = velY * dt;
-  if (!checkCollision(pos.x, pos.y + dy, pos.z)) { pos.y += dy; onGround = false; }
-  else { if (velY < 0) onGround = true; velY = 0; }
-
-  if (pos.y < -15) { pos = { x: 0, y: 2, z: 0 }; velY = 0; }
-  if (ws && ws.readyState === 1 && now - lastNetSend > 50) { lastNetSend = now; ws.send(JSON.stringify({ type: 'move', x: pos.x, y: pos.y, z: pos.z })); }
-
-  const camX = pos.x, camY = pos.y + 0.4, camZ = pos.z;
-  const aimed = getLookBlock(false);
-  const aimedKey = aimed ? `${aimed.bx},${aimed.by},${aimed.bz}` : '';
-
-  let renderList = new Array();
-  for (let k in blocks) {
-    const [x, y, z] = k.split(',').map(Number);
-    const off = vehOffsets[k] || { ox: 0, oz: 0 };
-    const rx = x + off.ox, rz = z + off.oz;
-    const dist = (rx - camX)**2 + (y - camY)**2 + (rz - camZ)**2;
-    if (dist > 220) continue;
-    renderList.push({ type: 'block', key: k, x: rx, y, z: rz, color: blocks[k], dist });
-  }
-  for (let id in players) {
-    if (id === myId) continue;
-    const p = players[id];
-    renderList.push({ type: 'player', x: p.x, y: p.y, z: p.z, p, dist: (p.x - camX)**2 + (p.y - camY)**2 + (p.z - camZ)**2 });
-  }
-  for (let mid in mobs) {
-    const m = mobs[mid];
-    renderList.push({ type: 'mob', x: m.x, y: m.y, z: m.z, m, dist: (m.x - camX)**2 + (m.y - camY)**2 + (m.z - camZ)**2 });
-  }
-  renderList.sort((a, b) => b.dist - a.dist);
-
-  for (let item of renderList) {
-    if (item.type === 'block') {
-      draw3DCube(item.x, item.y, item.z, 1, 1, 1, item.color, camX, camY, camZ, item.key === aimedKey);
-    } else if (item.type === 'player') {
-      const p = item.p;
-      draw3DCube(item.x, item.y - 0.25, item.z, 0.8, 0.5, 0.8, p.c2, camX, camY, camZ, false);
-      const topPos = draw3DCube(item.x, item.y + 0.25, item.z, 0.8, 0.5, 0.8, p.c1, camX, camY, camZ, false);
-      drawHpBar(topPos, p.nick, p.hp || 100, 100);
-    } else if (item.type === 'mob') {
-      const m = item.m;
-      if (m.type === 'blaze2') {
-        const bob = Math.sin(now * 0.005) * 0.15;
-        draw3DCube(m.x, m.y + bob, m.z, 0.45, 1.1, 0.45, '#FF6F00', camX, camY, camZ, false);
-        const headPos = draw3DCube(m.x, m.y + 0.65 + bob, m.z, 0.65, 0.4, 0.65, '#FFD54F', camX, camY, camZ, false);
-        for (let i = 0; i < 4; i++) {
-          const ang = now * 0.003 + (i * Math.PI / 2);
-          const sx = m.x + Math.cos(ang) * 0.95;
-          const sz = m.z + Math.sin(ang) * 0.95;
-          draw3DCube(sx, m.y + bob, sz, 0.42, 0.85, 0.15, '#FF3D00', camX, camY, camZ, true);
+    function tryInteract() {
+        if (seatedPos) {
+            seatedPos = null;
+            showToast('Вы вышли из транспорта');
+            return;
         }
-        drawHpBar(headPos, '🔥 Блейз 2.0', m.hp, m.max_hp);
-      } else {
-        draw3DCube(m.x, m.y - 0.15, m.z, 0.55, 0.45, 0.85, '#37474F', camX, camY, camZ, false);
-        const headPos = draw3DCube(m.x, m.y + 0.25, m.z, 0.45, 0.4, 0.45, '#263238', camX, camY, camZ, false);
-        drawHpBar(headPos, '🐺 Волчак', m.hp, m.max_hp);
-      }
+        const hit = getTargetBlock();
+        if (!hit) return;
+        const p = hit.object.position;
+        const bx = Math.round(p.x), by = Math.round(p.y), bz = Math.round(p.z);
+        const data = worldBlocks.get(`${bx},${by},${bz}`);
+        if (!data) return;
+
+        // Ручная рукоятка — крутит сеть кинетики
+        if (data.type === 'crank') {
+            ws.send(JSON.stringify({ type: 'crank_spin', x: bx, y: by, z: bz }));
+            showToast('⚙️ Рукоятка провернула механизм!');
+            return;
+        }
+        // Водительское сиденье — садимся за руль
+        if (data.type === 'seat') {
+            seatedPos = { x: bx, y: by, z: bz };
+            carYaw = yaw;
+            showToast('🚗 Вы за рулём! WASD — ехать, E — выйти');
+            return;
+        }
+        // Прессователь / Крашер — быстрая переработка руды в руке
+        if (data.type === 'crusher') {
+            const item = hotbar[selectedSlot];
+            if (item && (item.id === 'iron_ore' || item.id === 'gold_ore' || item.id === 'cobble')) {
+                ws.send(JSON.stringify({ type: 'crush_item', x: bx, y: by, z: bz, item: item.id }));
+            } else {
+                showToast('Возьмите в руку руду или булыжник для переработки!');
+            }
+        }
     }
-  }
 
-  for (let fb of fireballs) {
-    draw3DCube(fb.x, fb.y, fb.z, 0.35, 0.35, 0.35, '#FF5722', camX, camY, camZ, true);
-  }
+    // Движение собранной машины с колёсами
+    let vehicleTimer = 0;
+    function updateVehicle(dt) {
+        if (!seatedPos) return;
+        player.pos.set(seatedPos.x, seatedPos.y + 0.65, seatedPos.z);
+        player.vel.set(0, 0, 0);
 
-  if (itemMode === 'sword') {
-    ctx.save();
-    ctx.translate(canvas.width - 110, canvas.height - 60);
-    ctx.rotate(-0.4 + swingAnim * 1.1);
-    ctx.fillStyle = '#00E5FF'; ctx.fillRect(-8, -110, 16, 95);
-    ctx.fillStyle = '#FFD54F'; ctx.fillRect(-22, -20, 44, 10);
-    ctx.fillStyle = '#6D4C41'; ctx.fillRect(-6, -10, 12, 30);
-    ctx.restore();
-  }
-}
-requestAnimationFrame(loop);
+        let forward = 0, turn = 0;
+        if (keys['KeyW']) forward += 1;
+        if (keys['KeyS']) forward -= 1;
+        if (keys['KeyA']) turn += 1;
+        if (keys['KeyD']) turn -= 1;
+
+        if (turn !== 0 && forward !== 0) {
+            carYaw += turn * dt * 1.8 * Math.sign(forward);
+            yaw = carYaw;
+        }
+        vehicleTimer += dt;
+        if (forward !== 0 && vehicleTimer > 0.16) {
+            vehicleTimer = 0;
+            const dx = Math.round(-Math.sin(carYaw) * forward);
+            const dz = Math.round(-Math.cos(carYaw) * forward);
+            if (dx !== 0 || dz !== 0) {
+                ws.send(JSON.stringify({
+                    type: 'move_contraption',
+                    x: seatedPos.x, y: seatedPos.y, z: seatedPos.z,
+                    dx, dz
+                }));
+            }
+        }
+    }
+
+    // Подсветка выделенного блока и анимация вращения шестерёнок/конвейеров
+    const highlightBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
+    );
+    scene.add(highlightBox);
+
+    function animateMechanisms(dt) {
+        kineticParts.forEach((part) => {
+            if (part.rpm && part.mesh) {
+                part.mesh.rotation.y += dt * (part.rpm * 0.12);
+            }
+        });
+    }
+    // --- НАСТРОЙКИ, СОХРАНЕНИЕ МИРА В ОТДЕЛЬНЫЙ ФАЙЛ И КЛАВИШИ ---
+    function showToast(text) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = text;
+        el.style.opacity = '1';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    // Скачивание всего текущего мира в отдельный файл world.json на компьютер/телефон
+    function downloadWorldFile() {
+        const dump = {
+            version: 2,
+            savedAt: new Date().toISOString(),
+            blocks: Array.from(worldBlocks.entries()).map(([key, val]) => {
+                const [x, y, z] = key.split(',').map(Number);
+                return { x, y, z, type: val.type, dir: val.dir || 0 };
+            })
+        };
+        const blob = new Blob([JSON.stringify(dump)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `world_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('💾 Мир сохранён в отдельный файл .json!');
+    }
+
+    // Загрузка файла мира обратно на сервер для всех игроков
+    function uploadWorldFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!Array.isArray(parsed.blocks)) throw new Error('Неверный формат');
+                ws.send(JSON.stringify({ type: 'load_world_file', blocks: parsed.blocks }));
+                showToast('📂 Мир загружается на сервер...');
+            } catch (err) {
+                showToast('❌ Ошибка: файл мира повреждён!');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // Дальность прорисовки до 1000 блоков
+    function setRenderDistance(blocks) {
+        renderDistance = Math.max(32, Math.min(1000, Number(blocks) || 160));
+        if (scene.fog) {
+            scene.fog.near = renderDistance * 0.45;
+            scene.fog.far = renderDistance;
+        }
+        camera.far = Math.max(1200, renderDistance + 200);
+        camera.updateProjectionMatrix();
+        updateChunkVisibility(true);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'KeyE') tryInteract();
+        if (e.code === 'KeyR') {
+            buildRotation = (buildRotation + 1) % 4;
+            showToast(`🔄 Поворот механизма: ${buildRotation * 90}°`);
+        }
+        if (e.code.startsWith('Digit')) {
+            const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+            if (idx >= 0 && idx < 9) {
+                selectedSlot = idx;
+                renderHotbar();
+            }
+        }
+    });
+
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    window.addEventListener('mousedown', (e) => {
+        if (!isPointerLocked) return;
+        const hit = getTargetBlock();
+        if (!hit) return;
+        const p = hit.object.position;
+        const bx = Math.round(p.x), by = Math.round(p.y), bz = Math.round(p.z);
+
+        if (e.button === 0) {
+            ws.send(JSON.stringify({ type: 'break_block', x: bx, y: by, z: bz }));
+        } else if (e.button === 2) {
+            const item = hotbar[selectedSlot];
+            if (!item || item.count <= 0) return;
+            const n = hit.face.normal;
+            const nx = bx + Math.round(n.x);
+            const ny = by + Math.round(n.y);
+            const nz = bz + Math.round(n.z);
+            ws.send(JSON.stringify({
+                type: 'place_block',
+                x: nx, y: ny, z: nz,
+                block: item.id,
+                dir: (getFacingDir() + buildRotation) % 4
+            }));
+        }
+    });
+    // --- ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ И КНОПКИ В МЕНЮ НАСТРОЕК ---
+    (function injectWorldFileControls() {
+        const settingsBox = document.getElementById('settings-panel') || document.body;
+        const bar = document.createElement('div');
+        bar.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;';
+        bar.innerHTML = `
+            <button id="btn-save-world" style="padding:8px 12px;border-radius:8px;border:none;background:#2e7d32;color:#fff;cursor:pointer;font-weight:600;">💾 Скачать мир (.json)</button>
+            <label style="padding:8px 12px;border-radius:8px;background:#1565c0;color:#fff;cursor:pointer;font-weight:600;">
+                📂 Загрузить мир
+                <input id="inp-load-world" type="file" accept=".json" style="display:none;">
+            </label>
+        `;
+        settingsBox.appendChild(bar);
+        document.getElementById('btn-save-world').onclick = downloadWorldFile;
+        document.getElementById('inp-load-world').onchange = (e) => uploadWorldFile(e.target.files[0]);
+
+        const toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(15,20,28,0.88);color:#fff;padding:8px 16px;border-radius:10px;font-family:sans-serif;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999;';
+        document.body.appendChild(toast);
+    })();
+
+    let lastTime = performance.now();
+    let netSyncTimer = 0;
+
+    function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (seatedPos) {
+            updateVehicle(dt);
+        } else if (typeof updatePlayer === 'function') {
+            updatePlayer(dt);
+        }
+
+        const hit = getTargetBlock();
+        if (hit) {
+            highlightBox.visible = true;
+            highlightBox.position.copy(hit.object.position);
+        } else {
+            highlightBox.visible = false;
+        }
+
+        animateMechanisms(dt);
+
+        if (typeof updateChunkVisibility === 'function') {
+            updateChunkVisibility(false);
+        }
+
+        netSyncTimer += dt;
+        if (netSyncTimer > 0.08 && ws && ws.readyState === WebSocket.OPEN) {
+            netSyncTimer = 0;
+            ws.send(JSON.stringify({
+                type: 'move',
+                x: player.pos.x, y: player.pos.y, z: player.pos.z,
+                yaw, pitch
+            }));
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    requestAnimationFrame(loop);
 </script>
 </body>
 </html>
